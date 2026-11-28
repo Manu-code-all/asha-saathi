@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="hi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>आशा साथी — भ्रमण रजिस्टर</title>
+<meta name="description" content="Hindi-first mobile web prototype for ASHA workers across India.">
+<link rel="stylesheet" href="style.css">
+<main>
+  <header><span>आशा साथी / डेमो</span><h1>भ्रमण रजिस्टर</h1><p>भारत भर की आशा कार्यकर्ताओं के लिए। अभी हिंदी में, आगे और भारतीय भाषाएँ।</p><p>अभ्यास के लिए काल्पनिक नाम और जानकारी इस्तेमाल करें।</p></header>
+  <section aria-labelledby="entry">
+    <h2 id="entry">भ्रमण दर्ज करें</h2>
+    <p id="status" role="status">माइक दबाकर भ्रमण की जानकारी बोलें।</p>
+    <button id="mic" type="button">🎙 बोलें</button>
+    <p id="transcript" aria-label="सुने गए शब्द"></p>
+    <details><summary>लिखकर जारी रखें (Type instead)</summary>
+      <form id="typed"><label for="input">भ्रमण, जवाब या सवाल</label><textarea id="input" rows="3" required></textarea><button>आगे बढ़ें</button></form>
+      <p>उदाहरण: सुनीता देवी, सात महीने की गर्भवती, बीपी सामान्य, आयरन गोली दी, अगली मुलाकात कल।</p>
+    </details>
+    <div id="draft" hidden></div>
+    <div id="confirm" hidden><button id="save">हाँ, सेव करें</button> <button id="cancel" class="secondary">फिर से दर्ज करें</button></div>
+  </section>
+  <section aria-labelledby="due-title"><h2 id="due-title">इस हफ़्ते की मुलाकातें</h2><p>पूछें “इस हफ़्ते किसकी मुलाकात है?”</p><button id="due" class="secondary">सूची सुनें</button><ul id="list" aria-live="polite"></ul></section>
+</main>
+<script type="module" src="app.mjs"></script>
+</html>
