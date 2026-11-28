@@ -23,12 +23,31 @@ export function dateKey(date) {
 
 export function visitDate(text, now = new Date()) {
   text = normalize(text);
+  if (/\s(?:या|or)\s/.test(text)) return '';
+  const monthOffset = text.match(new RegExp(`${start}(${number})\\s*महीने?\\s*(?:के\\s+)?बाद`, 'u'));
+  if (monthOffset || /अगले महीने/.test(text)) {
+    const months = monthOffset ? value(monthOffset[1]) : 1;
+    if (!Number.isInteger(months) || months < 1 || months > 12) return '';
+    const date = new Date(now.getFullYear(), now.getMonth() + months, 1);
+    const last = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+    date.setDate(Math.min(now.getDate(), last));
+    return dateKey(date);
+  }
   const iso = text.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
   if (iso) {
     const date = new Date(+iso[1], +iso[2] - 1, +iso[3]);
     return dateKey(date) === iso[0] && iso[0] >= dateKey(now) ? iso[0] : '';
   }
-  const relative = text.match(new RegExp(`${start}(${number})\\s*(दिन|हफ्ते|हफ़्ते|सप्ताह|hafte|din)\\s*(?:के\\s+)?(?:बाद|baad)`, 'u'));
+  const relative = text.match(new RegExp(`${start}(${number})\\s*(दिन|हफ्ते|हफ़्ते|सप्ताह|hafte|din)\\s*(?:के\\s+)?(?:बाद|baad|में)`, 'u'));
+  const monthNames = ['जनवरी','फरवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+  const named = text.match(new RegExp(`(${monthNames.join('|')})\\s+(${number})${end}`, 'u'));
+  if (named) {
+    const month = monthNames.indexOf(named[1]);
+    const day = value(named[2]);
+    const date = new Date(now.getFullYear(), month, day);
+    if (dateKey(date) < dateKey(now)) date.setFullYear(date.getFullYear() + 1);
+    return date.getMonth() === month && date.getDate() === day ? dateKey(date) : '';
+  }
   const dayOfMonth = text.match(new RegExp(`${start}(${number})\\s*(?:तारीख़?|tarikh)(?:\\s+को)?`, 'u'));
   if (dayOfMonth) {
     const day = value(dayOfMonth[1]);
@@ -62,17 +81,33 @@ export function categoryOf(text) {
   return '';
 }
 
-export function visitMeasurements(raw) {
+export function visitMeasurements(raw, category) {
   const text = normalize(raw);
-  const month = text.match(new RegExp(`${start}(${number})\\s*(?:महीन|mahine)`, 'u'));
-  const weight = text.match(new RegExp(`${start}(${number})\\s*(?:किलो|केजी|kg|kilo)${end}`, 'u'));
-  const pressure = text.match(new RegExp(`${start}(${number})\\s*(?:/|बटा|बाई|बाय|by|over)\\s*(${number})${end}`, 'u'));
+  const beforeFollowup = text.split(followup)[0];
+  const month = category === 'गर्भवती' && (beforeFollowup.match(new RegExp(`${start}(${number})(?:वें|वां|वाँ|वा)?\\s*(?:महीन|mahine)(?![ेा]?\\s+(?:बाद|में))`, 'u'))
+    || beforeFollowup.match(new RegExp(`महीना\\s+(${number})${end}`, 'u')));
+  const kilos = text.match(new RegExp(`${start}(?:(साढ़े|साढ़े)\\s+(${number})|(${number})\\s+दशमलव\\s+(${unit}(?:\\s+${unit})*)|(${number}|ढाई|डेढ़|डेढ़))\\s*(?:किलो|केजी|kilo|kg)${end}`, 'u'));
+  const grams = text.match(new RegExp(`${start}(${number})\\s*(?:ग्राम|grams?|g)${end}`, 'u'));
+  const pressure = text.match(new RegExp(`${start}(${number})\\s*(?:/|बटा|बाई|बाय|by|over)\\s*(${number})${end}`, 'u'))
+    || text.match(new RegExp(`(?:बी\\s*पी|bp)\\s*(${number})\\s*से\\s*(${number})${end}|^(${number})\\s*से\\s*(${number})[।.]?$`, 'u'));
   const normal = /(?:बी\s*पी|bp)\s*(सामान्य|नॉर्मल|normal)/.test(text) || /^(सामान्य|नॉर्मल|normal)[।.]?$/.test(text);
   const result = {};
   if (month) result.month = value(month[1]);
-  if (weight) result.weight = value(weight[1]);
-  if (pressure) result.bp = `${value(pressure[1])}/${value(pressure[2])}`;
+  if (kilos) {
+    let kilograms;
+    if (kilos[1]) kilograms = value(kilos[2]) + 0.5;
+    else if (kilos[3]) kilograms = Number(`${value(kilos[3])}.${kilos[4].split(/\s+/).map(value).join('')}`);
+    else if (kilos[5] === 'ढाई') kilograms = 2.5;
+    else if (/डे[ढ़ढ़]/.test(kilos[5])) kilograms = 1.5;
+    else kilograms = value(kilos[5]);
+    const remainder = kilos[0].length + kilos.index;
+    if (grams && /^\s*$/.test(text.slice(remainder, grams.index)) && grams.index >= remainder) kilograms += value(grams[1]) / 1000;
+    result.weight = Math.round(kilograms * 1000) / 1000;
+  } else if (grams) result.weight = value(grams[1]) / 1000;
+  if (pressure) result.bp = `${value(pressure[1] ?? pressure[3])}/${value(pressure[2] ?? pressure[4])}`;
   else if (normal) result.bp = 'सामान्य';
+  else if (/(?:बी\s*पी|bp)\s*(?:हाई|उच्च|high)/.test(text)) result.bp = 'हाई';
+  else if (/(?:बी\s*पी|bp)\s*(?:लो|कम|low)/.test(text)) result.bp = 'लो';
   return result;
 }
 
@@ -80,24 +115,39 @@ export function invalidMeasurement(field, measurement) {
   if (measurement == null || measurement === '') return false;
   if (field === 'month') return !Number.isInteger(measurement) || measurement < 1 || measurement > 9;
   if (field === 'weight') return !Number.isFinite(measurement) || measurement < 0.5 || measurement > 120;
-  if (field === 'bp' && measurement !== 'सामान्य') {
+  if (field === 'bp' && !['सामान्य','हाई','लो'].includes(measurement)) {
     const [systolic, diastolic] = measurement.split('/').map(Number);
     return !Number.isInteger(systolic) || systolic < 60 || systolic > 250 || !Number.isInteger(diastolic) || diastolic <= 0 || diastolic >= systolic;
   }
   return false;
 }
 
+const followup = /अगली\s+(?:मुलाकात|विजिट|visit)|अगला\s+दौरा|agli\s+visit|next visit/;
+const treatmentNames = { आयरन: /आयरन|आइरन|आई\s*एफ\s*ए|\b(?:ifa|iron)\b/g, कैल्शियम: /कैल्शियम|\bcalcium\b/g, टीटी: /टी\s*टी|\btt\b/g, टीका: /टीका|\bvaccine\b/g };
+export function treatments(raw) {
+  const text = normalize(raw);
+  const changes = {};
+  const hits = Object.entries(treatmentNames).flatMap(([name, pattern]) => [...text.matchAll(pattern)].map(match => ({ name, index: match.index, end: match.index + match[0].length }))).sort((a,b) => a.index - b.index);
+  hits.forEach(({name, end}, i) => {
+    const clause = text.slice(end, hits[i+1]?.index ?? text.length).split(/[,।;]|\sलेकिन\s/)[0];
+    changes[name] = !/नहीं|नही|\bnahi\b|\bnot\b/.test(clause);
+  });
+  return changes;
+}
+
 export function parseVisit(raw, now = new Date()) {
   const text = normalize(raw);
   const category = '(?:गर्भवती|गर्भवति|garbhvati|garbhwati|pregnant|नवजात|newborn|बच्चा|बच्ची|child|अन्य|other)';
   const withoutPrefix = text.replace(new RegExp(`^${category}${end}[,，।\\s]+`, 'u'), '');
-  const name = withoutPrefix.split(new RegExp(`[,，।]|\\s+(?=(?:${number}\\s*(?:महीन|mahine))|${category}${end}|(?:का|की|के)\\s+(?:बी\\s*पी|bp|व(?:ज़|ज)न|weight)|(?:बी\\s*पी|bp|व(?:ज़|ज)न|weight|आयरन|iron|अगली|अगला)${end})`, 'u'))[0].trim();
+  const boundary = new RegExp(`[,，।]|\\s+(?=(?:${number}(?:वें|वां|वाँ)?\\s*(?:महीन|mahine))|${category}${end}|(?:का|की|के)\\s+(?:${category}|बी\\s*पी|bp|व(?:ज़|ज)न|weight)|(?:महीना|बी\\s*पी|bp|व(?:ज़|ज)न|weight|आयरन|iron|अगली|अगला)${end})`, 'iu');
+  const sourceName = raw.trim().slice(text.length - withoutPrefix.length).split(boundary)[0].trim();
+  const name = sourceName.replace(/\s+(?:जी|का|की|के)$/u, '');
   const hasBoundary = withoutPrefix !== text || name !== text;
   return {
-    name: hasBoundary && /^[\p{L}\p{M} .'-]{2,80}$/u.test(name) ? name : '', category: categoryOf(text),
-    date: visitDate(text.split(/अगली\s+(?:मुलाकात|विजिट|visit)|अगला\s+दौरा|agli\s+visit|next visit/).at(-1), now),
-    ...visitMeasurements(raw),
-    medicine: /आयरन|आइरन|iron/.test(text) && !/(?:नहीं दी|nahi di|not given)/.test(text) ? 'आयरन' : '',
+    name: hasBoundary && !/^(?:बी\s*पी|bp|व(?:ज़|ज)न|weight)\s/i.test(name) && /^[\p{L}\p{M} .'-]{2,80}$/u.test(name) ? name : '', category: categoryOf(text),
+    date: visitDate(text.split(followup).at(-1), now),
+    ...visitMeasurements(raw, categoryOf(text)),
+    medicine: Object.entries(treatments(raw)).filter(([, given]) => given).map(([name]) => name).join(', '),
     raw,
   };
 }
@@ -105,6 +155,7 @@ export function parseVisit(raw, now = new Date()) {
 export function dueThisWeek(records, now = new Date()) {
   const end = new Date(now);
   end.setDate(end.getDate() + (7 - now.getDay()) % 7);
-  const upcoming = records.filter(record => record.date >= dateKey(now)).sort((a, b) => a.date.localeCompare(b.date));
-  return { due: upcoming.filter(record => record.date <= dateKey(end)), next: upcoming.find(record => record.date > dateKey(end)) };
+  const open = records.filter(record => !record.done).sort((a, b) => a.date.localeCompare(b.date));
+  const today = dateKey(now);
+  return { due: open.filter(record => record.date >= today && record.date <= dateKey(end)), next: open.find(record => record.date > dateKey(end)), overdue: open.filter(record => record.date < today) };
 }

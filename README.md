@@ -1,8 +1,8 @@
 # Asha Saathi
 
-Asha Saathi is a planned voice-first mobile app for ASHA workers across India. This Hindi-first mobile web prototype uses fictional visits and runs in Android Chrome. Speak a visit, review the spoken and written record, confirm it, and ask for follow-ups due through Sunday. Records stay in browser storage. The app has no backend or API keys.
+Asha Saathi is a planned voice-first mobile app for ASHA workers. **Starting in Bihar.** This Hindi-first mobile web prototype uses fictional visits and runs in Android Chrome. Speak a visit, review the record, confirm it, and find upcoming and overdue follow-ups. The app has no backend or API keys.
 
-**Pilot in Bihar, Hindi now, Maithili and Magahi after testing.**
+Hindi is available now. Maithili and Magahi are planned after testing.
 
 [Open the live demo on GitHub Pages](https://manu-code-all.github.io/asha-saathi/)
 
@@ -22,3 +22,9 @@ Dates such as “पंद्रह दिन बाद,” “अगले ह�
 ## Limits
 
 Browser recognition can require internet and can mishear speech. The parser supports a bounded Hindi vocabulary, mixed terms such as BP and iron, and common relative dates. The device determines available speech synthesis voices. Browser storage is specific to the device and site. Additional Indian languages, offline speech recognition, and government system integration are future work. Each language will be tested with speakers before rollout.
+
+Chrome's speech recognition may send microphone audio to its speech service (Google on Chrome). Asha Saathi stores no audio. It saves the transcript as notes, structured fields, save time, and time from draft creation to confirmation in this browser. Use fictional information for this demo. The page needs to load before typed entry is available. There is no service worker, installable app, or offline sync queue.
+
+## Run regression tests
+
+Run `node --test` from the repository root.
