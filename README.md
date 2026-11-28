@@ -2,6 +2,10 @@
 
 Asha Saathi is a planned voice-first mobile app for ASHA workers across India. This Hindi-first mobile web prototype uses fictional visits and runs in Android Chrome. Speak a visit, review the spoken and written record, confirm it, and ask for follow-ups due through Sunday. Records stay in browser storage. The app has no backend or API keys.
 
+**Pilot in Bihar, Hindi now, Maithili and Magahi after testing.**
+
+[Open the live demo on GitHub Pages](https://manu-code-all.github.io/asha-saathi/)
+
 ## Run
 
 From this directory run `python -m http.server 8000` and open `http://localhost:8000`. For a phone, serve these files from an HTTPS static host and open it in Android Chrome. Allow microphone access and check for a Hindi text-to-speech voice. Use **Type instead** on devices where recognition is unavailable.
@@ -10,8 +14,10 @@ From this directory run `python -m http.server 8000` and open `http://localhost:
 
 1. Say “सुनीता देवी, सात महीने की गर्भवती, बीपी सामान्य, आयरन गोली दी, अगली मुलाकात आज।”
 2. Listen to the read-back, tap the microphone again, and say “हाँ।”
-3. Say “इस हफ़्ते किसकी मुलाकात है?” to hear and see the record. Using “आज” keeps it in the list on any recording day.
-4. Try again without a next visit date and demonstrate the follow-up question. Use fictional patient information throughout.
+3. Say “इस हफ़्ते किसकी मुलाकात है?” to hear and see this week's visits and the next visit after Sunday, if scheduled.
+4. Try a weight of “500 किलो” to demonstrate the range check. After the read-back, say “नहीं, वजन तीन किलो” to correct one field before confirming.
+
+Dates such as “पंद्रह दिन बाद,” “अगले हफ्ते” (seven days from today), and “15 तारीख को” (the next calendar occurrence) are supported. The saved visits section also lets you erase all local records after confirmation.
 
 ## Limits
 

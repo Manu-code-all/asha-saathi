@@ -10,6 +10,7 @@
   <section aria-labelledby="entry">
     <h2 id="entry">भ्रमण दर्ज करें</h2>
     <p id="status" role="status">माइक दबाकर भ्रमण की जानकारी बोलें।</p>
+    <p id="voice-note" hidden>इस डिवाइस पर हिंदी में पढ़कर सुनाने की सुविधा उपलब्ध नहीं है। जानकारी नीचे पढ़ें।</p>
     <button id="mic" type="button">🎙 बोलें</button>
     <p id="transcript" aria-label="सुने गए शब्द"></p>
     <details><summary>लिखकर जारी रखें (Type instead)</summary>
@@ -17,9 +18,10 @@
       <p>उदाहरण: सुनीता देवी, सात महीने की गर्भवती, बीपी सामान्य, आयरन गोली दी, अगली मुलाकात कल।</p>
     </details>
     <div id="draft" hidden></div>
-    <div id="confirm" hidden><button id="save">हाँ, सेव करें</button> <button id="cancel" class="secondary">फिर से दर्ज करें</button></div>
+    <div id="confirm" hidden><button id="save">हाँ, सेव करें</button> <button id="cancel" class="secondary">सुधारें</button></div>
   </section>
   <section aria-labelledby="due-title"><h2 id="due-title">इस हफ़्ते की मुलाकातें</h2><p>पूछें “इस हफ़्ते किसकी मुलाकात है?”</p><button id="due" class="secondary">सूची सुनें</button><ul id="list" aria-live="polite"></ul></section>
+  <section><details><summary>सभी सेव किए गए भ्रमण</summary><ul id="all-records"></ul><button id="clear-records" class="secondary">सब डेटा मिटाएँ</button></details></section>
 </main>
 <script type="module" src="app.mjs"></script>
 </html>
