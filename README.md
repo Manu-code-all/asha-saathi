@@ -1,6 +1,6 @@
 # Asha Saathi
 
-Asha Saathi is a planned voice-first mobile app for ASHA workers. **Starting in Bihar.** This Hindi-first mobile web prototype uses fictional visits and runs in Android Chrome. Speak a visit, review the record, confirm it, and find upcoming and overdue follow-ups. The app has no backend or API keys.
+Asha Saathi is a planned voice-first mobile app for ASHA workers. **Starting in Bihar.** This Hindi-first mobile web prototype uses fictional visits and runs in Android Chrome. Speak a visit, review the record, confirm it, and find upcoming and overdue follow-ups. The public demo runs in the browser without API keys. A local SQLite backend is available for testing accounts and sync.
 
 Hindi is available now. Maithili and Magahi are planned after testing.
 
