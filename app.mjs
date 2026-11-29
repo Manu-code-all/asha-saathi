@@ -80,6 +80,7 @@ function persist(updated) {
 
 function recordRow(record, action, callback) {
   const item = document.createElement('li');
+  item.className = 'record-row';
   item.textContent = `${record.name} — ${displayDate(record.date)}${record.done ? ' — पूरा हुआ' : ''} `;
   const button = document.createElement('button');
   button.type = 'button';
@@ -89,7 +90,7 @@ function recordRow(record, action, callback) {
   button.addEventListener('click', () => {
     if (callback()) {
       showDue();
-      $('status').focus();
+      $(action === 'मिटाएँ' ? 'records-title' : 'visits-title').focus();
     }
   });
   item.append(button);
@@ -100,7 +101,13 @@ function showDue(query) {
   const { due, next, overdue } = dueThisWeek(records);
   const doneRow = record => recordRow(record, 'पूरा हुआ', () => persist(records.map(entry => entry === record ? {...entry, done: true} : entry)));
   const visitLabel = record => `${record.name} — ${displayDate(record.date)}`;
+  const nextVisit = due[0] || next;
+  $('next-summary').textContent = nextVisit ? visitLabel(nextVisit) : 'कोई अगली मुलाकात तय नहीं है।';
+  $('week-summary').textContent = due.length ? `${due.length} मुलाकातें तय हैं।` : 'इस हफ़्ते कोई मुलाकात तय नहीं है।';
+  $('overdue-summary').hidden = !overdue.length;
+  $('overdue-summary').textContent = `${overdue.length} छूटी हुई मुलाकातें देखें`;
   const week = query === 'today' ? due.filter(record => record.date === dateKey(new Date())) : due;
+  $('due-title').textContent = query === 'today' ? 'आज की मुलाकातें' : 'इस हफ़्ते की मुलाकातें';
   const empty = query === 'today' ? 'आज कोई मुलाकात तय नहीं है।' : 'इस हफ़्ते कोई मुलाकात तय नहीं है।';
   const lines = week.length ? week.map(visitLabel) : [empty];
   if (week.length) $('list').replaceChildren(...week.map(doneRow));
@@ -117,6 +124,7 @@ function showDue(query) {
   else fillList('all-records', ['कोई रिकॉर्ड सेव नहीं है।']);
   if (query === 'overdue') say('छूटी हुई मुलाकातों की सूची नीचे है।', overdue.length ? overdue.map(visitLabel).join('। ') : 'कोई छूटी हुई मुलाकात नहीं है।');
   else if (query) say(query === 'today' ? 'आज की सूची नीचे है।' : 'इस हफ़्ते की सूची नीचे है।', lines.join('। '));
+  if (query && window.location && window.location.hash !== '#visits') window.location.hash = 'visits';
 }
 
 function showDraft(prefix = '') {
@@ -133,6 +141,8 @@ function showDraft(prefix = '') {
     draft.date && `अगली मुलाकात — ${displayDate(draft.date)}`,
   ].filter(Boolean);
   $('draft').hidden = !lines.length;
+  $('review').hidden = false;
+  $('review').className = measurementQuestions[pending] ? 'panel review needs-review' : 'panel review';
   $('draft').textContent = lines.join('\n');
   if (draft.raw) $('draft').textContent += `\nनोट्स — ${draft.raw}`;
   $('confirm').hidden = Boolean(pending || correcting || replacement || allowDuplicate);
@@ -155,6 +165,7 @@ function resetDraft() {
   replacement = undefined;
   allowDuplicate = false;
   $('draft').hidden = true;
+  $('review').hidden = true;
   $('confirm').hidden = true;
   $('discard').hidden = true;
   $('decision').hidden = true;
@@ -328,7 +339,8 @@ $('mic').addEventListener('click', () => {
   recognition.lang = 'hi-IN';
   recognition.interimResults = true;
   recognition.onstart = () => {
-    $('mic').textContent = 'सुनना बंद करें';
+    $('mic-label').textContent = 'सुनना बंद करें';
+    $('mic').setAttribute('aria-pressed', 'true');
     $('status').textContent = 'सुन रहे हैं…';
   };
   recognition.onresult = event => {
@@ -346,7 +358,8 @@ $('mic').addEventListener('click', () => {
   };
   recognition.onend = () => {
     listening = null;
-    $('mic').textContent = '🎙 बोलें';
+    $('mic-label').textContent = 'बोलें';
+    $('mic').setAttribute('aria-pressed', 'false');
     if ($('status').textContent === 'सुन रहे हैं…') $('status').textContent = 'फिर से बोलने के लिए माइक दबाएँ।';
   };
   try {
@@ -357,4 +370,18 @@ $('mic').addEventListener('click', () => {
     say('माइक शुरू नहीं हुआ। लिखकर जारी रखें।');
   }
 });
+
+function updateNavigation() {
+  const tabs = [...document.querySelectorAll('.bottom-nav a')];
+  const active = tabs.find(tab => tab.hash === window.location.hash) || tabs[0];
+  for (const tab of tabs) {
+    if (tab === active) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  }
+}
+
+if (window.location) {
+  window.addEventListener('hashchange', updateNavigation);
+  updateNavigation();
+}
 showDue();
