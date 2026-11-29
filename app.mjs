@@ -1,4 +1,4 @@
-import { categoryOf, dueThisWeek, invalidMeasurement, normalize, parseVisit, treatments, visitDate, visitMeasurements } from './visits.mjs';
+import { categoryOf, dateKey, dueThisWeek, invalidMeasurement, normalize, parseVisit, patientName, treatments, visitDate, visitMeasurements } from './visits.mjs';
 
 const $ = id => document.getElementById(id);
 const storageKey = 'asha-saathi-visits-v1';
@@ -7,7 +7,7 @@ const formatDate = new Intl.DateTimeFormat('hi-IN', { dateStyle: 'long' });
 const displayDate = date => formatDate.format(new Date(`${date}T12:00:00`));
 const required = {
   name: 'कृपया नाम बताइए।',
-  category: 'कृपया बताइए: गर्भवती, नवजात, बच्चा या अन्य?',
+  category: 'कृपया बताइए: गर्भवती, प्रसूता, नवजात, बच्चा या अन्य?',
   date: 'अगली मुलाकात कब है? जैसे कल या दो दिन बाद।',
 };
 const measurementQuestions = {
@@ -21,6 +21,9 @@ let pending;
 let listening;
 let correcting = false;
 let startedAt;
+let turnStartedAt;
+let replacement;
+let allowDuplicate = false;
 let unreadable = [];
 const speech = window.speechSynthesis;
 let hindiVoice;
@@ -45,9 +48,8 @@ try {
 
 function say(message, spoken = message) {
   $('status').textContent = message;
-  $('voice-note').hidden = Boolean(speech);
+  $('voice-note').hidden = Boolean(hindiVoice);
   if (!speech) return;
-  speech.cancel();
   const utterance = new SpeechSynthesisUtterance(spoken);
   utterance.lang = 'hi-IN';
   if (hindiVoice) utterance.voice = hindiVoice;
@@ -94,17 +96,27 @@ function recordRow(record, action, callback) {
   return item;
 }
 
-function showDue(speak = false) {
+function showDue(query) {
   const { due, next, overdue } = dueThisWeek(records);
-  const lines = due.map(record => `${record.name} — ${displayDate(record.date)}`);
-  if (!lines.length) lines.push('इस हफ़्ते कोई मुलाकात तय नहीं है।');
-  if (next) lines.push(`इस हफ़्ते के बाद अगली मुलाकात — ${next.name}, ${displayDate(next.date)}`);
-  fillList('list', lines);
-  if (overdue.length) $('overdue').replaceChildren(...overdue.map(record => recordRow(record, 'पूरा हुआ', () => persist(records.map(entry => entry === record ? {...entry, done: true} : entry)))));
+  const doneRow = record => recordRow(record, 'पूरा हुआ', () => persist(records.map(entry => entry === record ? {...entry, done: true} : entry)));
+  const visitLabel = record => `${record.name} — ${displayDate(record.date)}`;
+  const week = query === 'today' ? due.filter(record => record.date === dateKey(new Date())) : due;
+  const empty = query === 'today' ? 'आज कोई मुलाकात तय नहीं है।' : 'इस हफ़्ते कोई मुलाकात तय नहीं है।';
+  const lines = week.length ? week.map(visitLabel) : [empty];
+  if (week.length) $('list').replaceChildren(...week.map(doneRow));
+  else fillList('list', lines);
+  if (next && query !== 'today') {
+    const row = doneRow(next);
+    row.prepend('इस हफ़्ते के बाद अगली मुलाकात — ');
+    $('list').append(row);
+    lines.push(`इस हफ़्ते के बाद अगली मुलाकात — ${visitLabel(next)}`);
+  }
+  if (overdue.length) $('overdue').replaceChildren(...overdue.map(doneRow));
   else fillList('overdue', ['कोई छूटी हुई मुलाकात नहीं है।']);
   if (records.length) $('all-records').replaceChildren(...records.map(record => recordRow(record, 'मिटाएँ', () => window.confirm(`${record.name} का रिकॉर्ड मिटाएँ?`) && persist(records.filter(entry => entry !== record)))));
   else fillList('all-records', ['कोई रिकॉर्ड सेव नहीं है।']);
-  if (speak) say('इस हफ़्ते की सूची नीचे है।', [...lines, ...overdue.map(record => `छूटी हुई मुलाकात — ${record.name}, ${displayDate(record.date)}`)].join('। '));
+  if (query === 'overdue') say('छूटी हुई मुलाकातों की सूची नीचे है।', overdue.length ? overdue.map(visitLabel).join('। ') : 'कोई छूटी हुई मुलाकात नहीं है।');
+  else if (query) say(query === 'today' ? 'आज की सूची नीचे है।' : 'इस हफ़्ते की सूची नीचे है।', lines.join('। '));
 }
 
 function showDraft(prefix = '') {
@@ -114,6 +126,7 @@ function showDraft(prefix = '') {
     draft.name && `नाम — ${draft.name}`,
     draft.category && `श्रेणी — ${draft.category}`,
     draft.month && `गर्भावस्था — ${draft.month} महीने`,
+    draft.pregnancyWeeks && `गर्भावस्था — ${draft.pregnancyWeeks} हफ़्ते`,
     draft.bp && `बीपी — ${draft.bp}`,
     draft.weight && `वज़न — ${draft.weight} किलो`,
     draft.medicine && `दवा — ${draft.medicine}`,
@@ -122,9 +135,14 @@ function showDraft(prefix = '') {
   $('draft').hidden = !lines.length;
   $('draft').textContent = lines.join('\n');
   if (draft.raw) $('draft').textContent += `\nनोट्स — ${draft.raw}`;
-  $('confirm').hidden = Boolean(pending || correcting);
+  $('confirm').hidden = Boolean(pending || correcting || replacement || allowDuplicate);
+  $('decision').hidden = !(replacement || allowDuplicate);
+  $('accept-decision').textContent = replacement ? 'नया भ्रमण शुरू करें' : 'दूसरा भ्रमण सेव करें';
+  $('reject-decision').textContent = replacement ? 'पुराना ड्राफ्ट रखें' : 'समीक्षा पर लौटें';
   $('discard').hidden = false;
-  if (correcting) say(`${prefix}क्या बदलना है? सुधार बोलें, या समीक्षा पर लौटने के लिए “हाँ” बोलें।`);
+  if (replacement) say(`${replacement.visit.name} का नया भ्रमण शुरू करें? हाँ या नहीं बोलें।`);
+  else if (allowDuplicate) say('इस नाम और तारीख का रिकॉर्ड है। दूसरा भ्रमण सेव करना है? हाँ या नहीं बोलें।');
+  else if (correcting) say(`${prefix}क्या बदलना है? सुधार बोलें, या समीक्षा पर लौटने के लिए “हाँ” बोलें।`);
   else if (pending) say(`${prefix}${measurementQuestions[pending] ? `${measurementQuestions[pending]} छोड़ने के लिए “पता नहीं” बोलें।` : required[pending]}`);
   else say('जानकारी सही है? सेव करने के लिए “हाँ” बोलें।', `${lines.join('। ')}। जानकारी सही है? हाँ या नहीं बोलें।`);
 }
@@ -134,20 +152,25 @@ function resetDraft() {
   pending = null;
   correcting = false;
   startedAt = undefined;
+  replacement = undefined;
+  allowDuplicate = false;
   $('draft').hidden = true;
   $('confirm').hidden = true;
   $('discard').hidden = true;
+  $('decision').hidden = true;
 }
 
-function save() {
-  if (!draft || pending || correcting) return;
-  if (records.some(record => normalize(record.name) === normalize(draft.name) && record.date === draft.date)) {
-    correcting = true;
-    showDraft('इस नाम और तारीख का रिकॉर्ड पहले से है। ');
+function save(duplicateConfirmed = false) {
+  if (!draft || pending || correcting || replacement) return;
+  const samePatient = record => normalize(record.name) === normalize(draft.name);
+  if (duplicateConfirmed !== true && records.some(record => samePatient(record) && record.date === draft.date)) {
+    allowDuplicate = true;
+    showDraft();
     return;
   }
   const savedAt = Date.now();
-  if (!persist([...records, {...draft, recordedAt: new Date(savedAt).toISOString(), entryDurationMs: savedAt - startedAt}])) return;
+  const updated = records.map(record => samePatient(record) && !record.done ? {...record, done: true} : record);
+  if (!persist([...updated, {...draft, recordedAt: new Date(savedAt).toISOString(), entryDurationMs: savedAt - startedAt}])) return;
   resetDraft();
   showDue();
   say('✓ भ्रमण सेव हो गया।');
@@ -155,8 +178,8 @@ function save() {
 }
 
 function correct(text) {
-  const changes = visitMeasurements(text, draft.category);
   const date = visitDate(text);
+  const changes = date && /^\d{1,2}\/\d{1,2}$/.test(text) ? {} : visitMeasurements(text, draft.category);
   if (date && !Object.keys(changes).length) changes.date = date;
   const changedTreatments = Object.entries(treatments(text));
   if (changedTreatments.length) {
@@ -173,7 +196,10 @@ function correct(text) {
   if (category) changes.category = category;
   if (!Object.keys(changes).length) return false;
   Object.assign(draft, changes);
-  if (draft.category !== 'गर्भवती') delete draft.month;
+  if (draft.category !== 'गर्भवती') {
+    delete draft.month;
+    delete draft.pregnancyWeeks;
+  }
   if (draft.raw) draft.raw += `\nसुधार: ${text}`;
   correcting = false;
   return true;
@@ -187,45 +213,79 @@ function discard() {
   $('status').focus();
 }
 
-function handle(raw) {
+function acceptDecision() {
+  if (replacement) {
+    ({visit: draft, startedAt} = replacement);
+    replacement = undefined;
+    correcting = false;
+    showDraft();
+  } else if (allowDuplicate) save(true);
+}
+
+function rejectDecision() {
+  replacement = undefined;
+  allowDuplicate = false;
+  showDraft();
+}
+
+function handle(raw, inputStartedAt = Date.now()) {
   raw = raw.trim();
   if (!raw) return;
   $('transcript').textContent = `सुना या लिखा गया — ${raw}`;
   const text = normalize(raw).replace(/[.!?।,]+$/g, '');
   if (/^(?:रद्द(?:\s+(?:करो|करें|कर दो))?|फिर से(?:\s+दर्ज करें)?|नया भ्रमण|cancel|start over)$/.test(text)) return discard();
-  if (/^(?:इस\s*(?:हफ्ते|हफ़्ते|सप्ताह)\s+(?:किसकी|किसका|कौन)|is h[au]fte\s+kis|who.*this week)/.test(text)) return showDue(true);
-  const rejection = text.match(/^(?:नहीं|नही|nahi|गलत|बदलो|no)(?:[\s,।]+(.*)|$)/);
-  const yes = /^(हाँ|हां|haan|han|जी|ji|ठीक है|theek hai|yes)$/.test(text);
+  if (/^(?:इस\s*(?:हफ्ते|हफ़्ते|सप्ताह)\s+(?:किसकी|किसका|कौन)|is h[au]fte\s+kis|who.*this week)/.test(text)) return showDue('week');
+  if (/^आज\s+(?:किसकी|किसका|कौन)|^आज की मुलाकातें/.test(text)) return showDue('today');
+  if (/^(?:कौन सी\s+)?छूटी हुई मुलाकात/.test(text)) return showDue('overdue');
+  const rejection = text.match(/^(?:नहीं|नही|nahi|ना|रुको|गलत|बदलो|no)(?:[\s,।]+(.*)|$)/);
+  const yes = /^(?:हाँ|हां|हा|haan|han|जी|ji|जी हाँ|हाँ जी|सही है|सेव करो|ठीक|ठीक है|theek hai|बिल्कुल|yes)$/.test(text);
+  const skip = /^(?:छोड़ें|स्किप|skip|पता नहीं)$/.test(text);
+  if (replacement || allowDuplicate) {
+    if (yes) return acceptDecision();
+    if (rejection) return rejectDecision();
+    return showDraft();
+  }
   const candidate = !rejection && !yes ? parseVisit(raw) : null;
-  if (!draft || (candidate?.name && (candidate.category || candidate.date || candidate.weight || candidate.bp) && !/^(?:नाम|श्रेणी|category|name)\s/.test(text))) {
-    if (!candidate) return;
-    const replaced = Boolean(draft);
+  if (!draft) {
+    if (!candidate || !(candidate.name || candidate.category || candidate.date)) return say('समझ नहीं आया। नाम और भ्रमण की जानकारी बोलें।');
     draft = candidate;
-    startedAt = Date.now();
+    startedAt = inputStartedAt;
     correcting = false;
-    showDraft(replaced ? 'नया भ्रमण शुरू किया। ' : '');
-    return;
+    return showDraft();
+  }
+  if (candidate?.name && draft.name && normalize(candidate.name) !== normalize(draft.name) && !/^(?:नाम|श्रेणी|category|name)\s/.test(text)) {
+    replacement = {visit: candidate, startedAt: inputStartedAt};
+    return showDraft();
   }
   if (correcting && yes) correcting = false;
+  else if (correcting && skip) {
+    if (measurementQuestions[pending]) delete draft[pending];
+    correcting = false;
+  }
   else if (rejection || correcting) {
     correcting = true;
     const change = rejection ? rejection[1] || '' : text;
     if (change && !correct(change)) return showDraft('सुधार समझ नहीं आया। ');
-  } else if (measurementQuestions[pending]) {
-    const replacement = visitMeasurements(text, draft.category)[pending];
-    if (replacement !== undefined) draft[pending] = replacement;
-    else if (/^(?:छोड़ें|स्किप|skip|पता नहीं)$/.test(text)) delete draft[pending];
+  } else if (!pending && yes) return save();
+  else if (!pending && candidate?.name && candidate.date && normalize(candidate.name) === normalize(draft.name)) {
+    correct(text);
   }
-  else if (pending === 'name') {
-    if (/^[\p{L}\p{M} .'-]{2,80}$/u.test(text) && !yes) draft.name = raw.replace(/\s+जी[।.]?$/, '');
-  } else if (pending === 'category') draft.category = categoryOf(text);
-  else if (pending === 'date') {
-    if (candidate?.category || candidate?.weight !== undefined || candidate?.bp || candidate?.medicine) {
-      return showDraft('इस जवाब में भ्रमण की दूसरी जानकारी भी है। सिर्फ़ तारीख बताइए या नया भ्रमण शुरू करें। ');
+  else if (pending && !yes) {
+    if (skip && measurementQuestions[pending]) delete draft[pending];
+    const name = candidate?.name || (pending === 'name' && !candidate?.category && !candidate?.date ? patientName(raw) : '');
+    if (!draft.name && name) draft.name = name;
+    if (!draft.category && candidate?.category) {
+      draft.category = candidate.category;
+      Object.assign(draft, visitMeasurements(draft.raw, draft.category));
     }
-    draft.date = visitDate(text);
+    const measurements = pending === 'date' && candidate?.date && /^\d{1,2}\/\d{1,2}$/.test(text) ? {} : visitMeasurements(text, draft.category);
+    for (const [field, value] of Object.entries(measurements)) {
+      if (field === pending || draft[field] === undefined) draft[field] = value;
+    }
+    if (!draft.date && candidate?.date) draft.date = candidate.date;
+    if (candidate?.medicine) draft.medicine = [...new Set([...(draft.medicine || '').split(', ').filter(Boolean), ...candidate.medicine.split(', ')])].join(', ');
+    draft.raw += `\n${raw}`;
   }
-  else if (yes) return save();
   showDraft();
 }
 
@@ -236,6 +296,8 @@ $('typed').addEventListener('submit', event => {
 });
 $('save').addEventListener('click', save);
 $('discard').addEventListener('click', discard);
+$('accept-decision').addEventListener('click', acceptDecision);
+$('reject-decision').addEventListener('click', rejectDecision);
 $('cancel').addEventListener('click', () => {
   correcting = true;
   showDraft();
@@ -256,7 +318,7 @@ $('clear-records').addEventListener('click', () => {
   showDue();
   say('सभी रिकॉर्ड मिटा दिए गए।');
 });
-$('due').addEventListener('click', () => showDue(true));
+$('due').addEventListener('click', () => showDue('week'));
 $('mic').addEventListener('click', () => {
   if (listening) return listening.stop();
   if (!Recognition) return say('इस ब्राउज़र में माइक उपलब्ध नहीं है। लिखकर जारी रखें।');
@@ -271,10 +333,10 @@ $('mic').addEventListener('click', () => {
   };
   recognition.onresult = event => {
     const latest = event.results[event.resultIndex];
-    if (latest.isFinal && latest[0].confidence < 0.6) {
+    if (latest.isFinal && latest[0].confidence > 0 && latest[0].confidence < 0.6) {
       $('transcript').textContent = `सुना गया — ${latest[0].transcript}`;
       say('आवाज़ साफ़ नहीं आई। फिर बोलें या लिखकर जारी रखें।');
-    } else if (latest.isFinal) handle(latest[0].transcript);
+    } else if (latest.isFinal) handle(latest[0].transcript, turnStartedAt);
     else if (!latest.isFinal) $('status').textContent = 'सुन रहे हैं…';
   };
   recognition.onerror = event => {
@@ -288,6 +350,7 @@ $('mic').addEventListener('click', () => {
     if ($('status').textContent === 'सुन रहे हैं…') $('status').textContent = 'फिर से बोलने के लिए माइक दबाएँ।';
   };
   try {
+    turnStartedAt = Date.now();
     recognition.start();
     listening = recognition;
   } catch {

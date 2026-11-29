@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dueThisWeek, parseVisit, visitDate, visitMeasurements } from './visits.mjs';
+import { dueThisWeek, parseVisit, treatments, visitDate, visitMeasurements } from './visits.mjs';
 
 const now = new Date(2026, 10, 29);
 
@@ -8,6 +8,7 @@ test('newborn weights preserve fractional kilos and grams', () => {
   for (const [phrase, weight] of [
     ['साढ़े तीन किलो', 3.5], ['तीन किलो दो सौ ग्राम', 3.2], ['3 किलो 500 ग्राम', 3.5],
     ['तीन दशमलव पाँच किलो', 3.5], ['ढाई किलो, 2500 ग्राम', 2.5], ['2500 ग्राम', 2.5], ['डेढ़ किलो', 1.5],
+    ['सवा दो किलो', 2.25], ['पौने तीन किलो', 2.75], ['तीन किलोग्राम', 3], ['तीन किलो और दो सौ ग्राम', 3.2],
   ]) assert.equal(visitMeasurements(phrase).weight, weight, phrase);
 });
 
@@ -24,6 +25,12 @@ test('age and follow-up offsets stay out of pregnancy month', () => {
   assert.equal(visitDate('15 दिन में', now), '2026-12-14');
   assert.equal(visitDate('दिसंबर 5', now), '2026-12-05');
   assert.equal(visitDate('एक महीने बाद', new Date(2026, 0, 31)), '2026-02-28');
+  for (const phrase of ['अगले महीने 5 तारीख को', '5 दिसंबर', 'पाँच दिसंबर', 'दिसम्बर 5']) assert.equal(visitDate(phrase, now), '2026-12-05', phrase);
+  assert.equal(visitDate('अगले महीने सोमवार', now), '2026-12-07');
+  assert.equal(visitDate('15/12', now), '2026-12-15');
+  assert.equal(visitDate('परसो', now), '2026-12-01');
+  assert.equal(parseVisit('सीमा देवी माँ बच्चा दोनों ठीक', now).name, 'सीमा देवी');
+  assert.equal(parseVisit('सीमा देवी प्रसूता', now).category, 'प्रसूता');
 });
 
 test('treatment negation is local and BP accepts common variants', () => {
@@ -33,6 +40,13 @@ test('treatment negation is local and BP accepts common variants', () => {
   assert.equal(visit.medicine, 'आयरन, टीटी, टीका');
   assert.equal(visitMeasurements('बीपी हाई').bp, 'हाई');
   assert.equal(parseVisit('बीपी सामान्य गर्भवती').name, '');
+  for (const tail of ['बीपी नहीं लिया','आज नहीं कल','वजन नहीं लिया','बच्चा नहीं है']) {
+    assert.equal(treatments('आयरन दी ' + tail).आयरन, true);
+  }
+  assert.deepEqual(treatments('आयरन दी कैल्शियम नहीं दी'), {आयरन:true, कैल्शियम:false});
+  for (const phrase of ['बीपी सामान्य नहीं है', 'बीपी नॉर्मल नहीं है','बीपी 120/80 नहीं लिया']) {
+    assert.equal(visitMeasurements(phrase).bp, undefined, phrase);
+  }
 });
 
 test('overdue visits remain visible until done', () => {

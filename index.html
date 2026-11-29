@@ -1,24 +1,29 @@
 <!doctype html>
 <html lang="hi">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#103d32">
 <title>आशा साथी — भ्रमण रजिस्टर</title>
 <meta name="description" content="Hindi-first mobile web prototype for ASHA workers. Starting in Bihar.">
 <link rel="stylesheet" href="style.css">
+</head>
+<body>
 <main>
   <header><span>आशा साथी / डेमो</span><h1>भ्रमण रजिस्टर</h1><p>बिहार से शुरुआत। अभी हिंदी में।</p><p>अभ्यास के लिए काल्पनिक नाम और जानकारी इस्तेमाल करें।</p></header>
   <section aria-labelledby="entry">
     <h2 id="entry">भ्रमण दर्ज करें</h2>
     <p id="status" role="status" tabindex="-1">माइक दबाकर भ्रमण की जानकारी बोलें।</p>
-    <p id="voice-note" hidden>इस डिवाइस पर हिंदी में पढ़कर सुनाने की सुविधा उपलब्ध नहीं है। जानकारी नीचे पढ़ें।</p>
+    <p id="voice-note" hidden>हिंदी आवाज़ उपलब्ध नहीं दिख रही। आवाज़ न आए तो जानकारी स्क्रीन पर पढ़ें।</p>
     <button id="mic" type="button">🎙 बोलें</button>
-    <p id="transcript" aria-live="polite" aria-atomic="true"></p>
+    <p id="transcript"></p>
     <details><summary>लिखकर जारी रखें (Type instead)</summary>
       <form id="typed"><label for="input">भ्रमण, जवाब या सवाल</label><textarea id="input" rows="3" required></textarea><button>आगे बढ़ें</button></form>
       <p>उदाहरण: सुनीता देवी, सात महीने की गर्भवती, बीपी सामान्य, आयरन गोली दी, अगली मुलाकात कल।</p>
     </details>
     <div id="draft" hidden></div>
     <div id="confirm" hidden><button id="save">हाँ, सेव करें</button> <button id="cancel" class="secondary">सुधारें</button></div>
+    <div id="decision" hidden><button id="accept-decision" type="button"></button> <button id="reject-decision" class="secondary" type="button"></button></div>
     <button id="discard" class="secondary" type="button" hidden>रद्द करें / नया भ्रमण</button>
   </section>
   <section aria-labelledby="due-title"><h2 id="due-title">इस हफ़्ते की मुलाकातें</h2><p>पूछें “इस हफ़्ते किसकी मुलाकात है?”</p><button id="due" class="secondary">सूची सुनें</button><ul id="list" aria-live="polite"></ul></section>
@@ -26,4 +31,5 @@
   <section><details><summary>सभी सेव किए गए भ्रमण</summary><ul id="all-records"></ul><button id="clear-records" class="secondary">सब डेटा मिटाएँ</button></details></section>
 </main>
 <script type="module" src="app.mjs"></script>
+</body>
 </html>

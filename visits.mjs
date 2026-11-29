@@ -24,13 +24,19 @@ export function dateKey(date) {
 export function visitDate(text, now = new Date()) {
   text = normalize(text);
   if (/\s(?:या|or)\s/.test(text)) return '';
+  const monthNames = ['जनवरी','फरवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+  text = text.replace(/दिसम्बर/g, 'दिसंबर').replace(/नवम्बर/g, 'नवंबर').replace(/सितम्बर/g, 'सितंबर');
+  const dayOfMonth = text.match(new RegExp(`${start}(${number})\\s*(?:तारीख़?|tarikh)(?:\\s+को)?`, 'u'));
+  const weekday = weekdays.findIndex(day => text.includes(day));
   const monthOffset = text.match(new RegExp(`${start}(${number})\\s*महीने?\\s*(?:के\\s+)?बाद`, 'u'));
   if (monthOffset || /अगले महीने/.test(text)) {
     const months = monthOffset ? value(monthOffset[1]) : 1;
     if (!Number.isInteger(months) || months < 1 || months > 12) return '';
     const date = new Date(now.getFullYear(), now.getMonth() + months, 1);
     const last = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
-    date.setDate(Math.min(now.getDate(), last));
+    const day = dayOfMonth ? value(dayOfMonth[1]) : weekday >= 0 ? 1 + (weekday - date.getDay() + 7) % 7 : Math.min(now.getDate(), last);
+    if (!Number.isInteger(day) || day < 1 || day > last) return '';
+    date.setDate(day);
     return dateKey(date);
   }
   const iso = text.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
@@ -39,16 +45,17 @@ export function visitDate(text, now = new Date()) {
     return dateKey(date) === iso[0] && iso[0] >= dateKey(now) ? iso[0] : '';
   }
   const relative = text.match(new RegExp(`${start}(${number})\\s*(दिन|हफ्ते|हफ़्ते|सप्ताह|hafte|din)\\s*(?:के\\s+)?(?:बाद|baad|में)`, 'u'));
-  const monthNames = ['जनवरी','फरवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
-  const named = text.match(new RegExp(`(${monthNames.join('|')})\\s+(${number})${end}`, 'u'));
-  if (named) {
-    const month = monthNames.indexOf(named[1]);
-    const day = value(named[2]);
+  const months = monthNames.join('|');
+  const dayFirst = text.match(new RegExp(`${start}(${number})\\s+(${months})${end}`, 'u'));
+  const monthFirst = text.match(new RegExp(`(${months})\\s+(${number})${end}`, 'u'));
+  const numeric = text.match(/^([0-9]{1,2})\/([0-9]{1,2})(?:\s+को)?[।.]?$/);
+  if (dayFirst || monthFirst || numeric) {
+    const month = numeric ? Number(numeric[2]) - 1 : monthNames.indexOf(dayFirst?.[2] ?? monthFirst[1]);
+    const day = value(numeric?.[1] ?? dayFirst?.[1] ?? monthFirst[2]);
     const date = new Date(now.getFullYear(), month, day);
     if (dateKey(date) < dateKey(now)) date.setFullYear(date.getFullYear() + 1);
     return date.getMonth() === month && date.getDate() === day ? dateKey(date) : '';
   }
-  const dayOfMonth = text.match(new RegExp(`${start}(${number})\\s*(?:तारीख़?|tarikh)(?:\\s+को)?`, 'u'));
   if (dayOfMonth) {
     const day = value(dayOfMonth[1]);
     if (!Number.isInteger(day) || day < 1 || day > 31) return '';
@@ -58,11 +65,10 @@ export function visitDate(text, now = new Date()) {
       if (candidate.getMonth() === month.getMonth() && dateKey(candidate) >= dateKey(now)) return dateKey(candidate);
     }
   }
-  const weekday = weekdays.findIndex(day => text.includes(day));
   let days;
   if (relative) days = value(relative[1]) * (/दिन|din/.test(relative[2]) ? 1 : 7);
   else if (/अगले\s+(?:हफ्ते|हफ़्ते|सप्ताह)|agle\s+hafte/.test(text)) days = weekday >= 0 ? ((8 - now.getDay()) % 7 || 7) + (weekday + 6) % 7 : 7;
-  else if (/परसों|parson/.test(text)) days = 2;
+  else if (/परसों?|parson/.test(text)) days = 2;
   else if (/(?:^|\s)(?:कल|kal)(?=$|[\s।,.])/.test(text)) days = 1;
   else if (/आज|\baaj\b/.test(text)) days = 0;
   else if (weekday >= 0) days = (weekday - now.getDay() + 7) % 7;
@@ -75,6 +81,7 @@ export function visitDate(text, now = new Date()) {
 export function categoryOf(text) {
   text = normalize(text);
   if (/गर्भ|pregnant|garbh/.test(text)) return 'गर्भवती';
+  if (/प्रसूता|प्रसव के बाद|माँ\s+बच्चा\s+दोनों|मा\s+बच्चा\s+दोनों|postnatal/.test(text)) return 'प्रसूता';
   if (/नवजात|newborn/.test(text)) return 'नवजात';
   if (/बच्च|शिशु|child/.test(text)) return 'बच्चा';
   if (/अन्य|other/.test(text)) return 'अन्य';
@@ -86,28 +93,30 @@ export function visitMeasurements(raw, category) {
   const beforeFollowup = text.split(followup)[0];
   const month = category === 'गर्भवती' && (beforeFollowup.match(new RegExp(`${start}(${number})(?:वें|वां|वाँ|वा)?\\s*(?:महीन|mahine)(?![ेा]?\\s+(?:बाद|में))`, 'u'))
     || beforeFollowup.match(new RegExp(`महीना\\s+(${number})${end}`, 'u')));
-  const kilos = text.match(new RegExp(`${start}(?:(साढ़े|साढ़े)\\s+(${number})|(${number})\\s+दशमलव\\s+(${unit}(?:\\s+${unit})*)|(${number}|ढाई|डेढ़|डेढ़))\\s*(?:किलो|केजी|kilo|kg)${end}`, 'u'));
+  const weeks = category === 'गर्भवती' && beforeFollowup.match(new RegExp(`${start}(${number})\\s*(?:हफ्ते|हफ़्ते|सप्ताह)${end}(?!\\s+(?:बाद|में))`, 'u'));
+  const kilos = text.match(new RegExp(`${start}(?:(साढ़े|साढ़े|सवा|पौने)\\s+(${number})|(${number})\\s+दशमलव\\s+(${unit}(?:\\s+${unit})*)|(${number}|ढाई|डेढ़|डेढ़))\\s*(?:किलोग्राम|किलो|केजी|kilo|kg)${end}`, 'u'));
   const grams = text.match(new RegExp(`${start}(${number})\\s*(?:ग्राम|grams?|g)${end}`, 'u'));
   const pressure = text.match(new RegExp(`${start}(${number})\\s*(?:/|बटा|बाई|बाय|by|over)\\s*(${number})${end}`, 'u'))
     || text.match(new RegExp(`(?:बी\\s*पी|bp)\\s*(${number})\\s*से\\s*(${number})${end}|^(${number})\\s*से\\s*(${number})[।.]?$`, 'u'));
-  const normal = /(?:बी\s*पी|bp)\s*(सामान्य|नॉर्मल|normal)/.test(text) || /^(सामान्य|नॉर्मल|normal)[।.]?$/.test(text);
+  const bpWord = text.match(/(?:(?:बी\s*पी|bp)\s*|^)(सामान्य|नॉर्मल|normal|हाई|उच्च|high|लो|कम|low)/);
   const result = {};
   if (month) result.month = value(month[1]);
+  if (weeks) result.pregnancyWeeks = value(weeks[1]);
   if (kilos) {
     let kilograms;
-    if (kilos[1]) kilograms = value(kilos[2]) + 0.5;
+    if (kilos[1]) kilograms = value(kilos[2]) + (kilos[1] === 'सवा' ? 0.25 : kilos[1] === 'पौने' ? -0.25 : 0.5);
     else if (kilos[3]) kilograms = Number(`${value(kilos[3])}.${kilos[4].split(/\s+/).map(value).join('')}`);
     else if (kilos[5] === 'ढाई') kilograms = 2.5;
     else if (/डे[ढ़ढ़]/.test(kilos[5])) kilograms = 1.5;
     else kilograms = value(kilos[5]);
     const remainder = kilos[0].length + kilos.index;
-    if (grams && /^\s*$/.test(text.slice(remainder, grams.index)) && grams.index >= remainder) kilograms += value(grams[1]) / 1000;
+    if (grams && /^\s*(?:और\s+)?$/.test(text.slice(remainder, grams.index)) && grams.index >= remainder) kilograms += value(grams[1]) / 1000;
     result.weight = Math.round(kilograms * 1000) / 1000;
   } else if (grams) result.weight = value(grams[1]) / 1000;
-  if (pressure) result.bp = `${value(pressure[1] ?? pressure[3])}/${value(pressure[2] ?? pressure[4])}`;
-  else if (normal) result.bp = 'सामान्य';
-  else if (/(?:बी\s*पी|bp)\s*(?:हाई|उच्च|high)/.test(text)) result.bp = 'हाई';
-  else if (/(?:बी\s*पी|bp)\s*(?:लो|कम|low)/.test(text)) result.bp = 'लो';
+  if (pressure && !locallyNegated(text.slice(pressure.index + pressure[0].length))) result.bp = `${value(pressure[1] ?? pressure[3])}/${value(pressure[2] ?? pressure[4])}`;
+  else if (bpWord && !locallyNegated(text.slice(bpWord.index + bpWord[0].length))) {
+    result.bp = /हाई|उच्च|high/.test(bpWord[1]) ? 'हाई' : /लो|कम|low/.test(bpWord[1]) ? 'लो' : 'सामान्य';
+  }
   return result;
 }
 
@@ -123,6 +132,9 @@ export function invalidMeasurement(field, measurement) {
 }
 
 const followup = /अगली\s+(?:मुलाकात|विजिट|visit)|अगला\s+दौरा|agli\s+visit|next visit/;
+function locallyNegated(tail) {
+  return /^\s*(?:(?:दी|दिया|लगा|लगाया|ली|लिया|की|किया|गोली|गोलियाँ|टैबलेट|इंजेक्शन|है|था|थी|given|taken)\s+){0,2}(?:नहीं|नही|nahi|not)(?=$|[\s,।.;!?])/.test(tail);
+}
 const treatmentNames = { आयरन: /आयरन|आइरन|आई\s*एफ\s*ए|\b(?:ifa|iron)\b/g, कैल्शियम: /कैल्शियम|\bcalcium\b/g, टीटी: /टी\s*टी|\btt\b/g, टीका: /टीका|\bvaccine\b/g };
 export function treatments(raw) {
   const text = normalize(raw);
@@ -130,26 +142,35 @@ export function treatments(raw) {
   const hits = Object.entries(treatmentNames).flatMap(([name, pattern]) => [...text.matchAll(pattern)].map(match => ({ name, index: match.index, end: match.index + match[0].length }))).sort((a,b) => a.index - b.index);
   hits.forEach(({name, end}, i) => {
     const clause = text.slice(end, hits[i+1]?.index ?? text.length).split(/[,।;]|\sलेकिन\s/)[0];
-    changes[name] = !/नहीं|नही|\bnahi\b|\bnot\b/.test(clause);
+    changes[name] = !locallyNegated(clause);
   });
   return changes;
 }
 
 export function parseVisit(raw, now = new Date()) {
   const text = normalize(raw);
-  const category = '(?:गर्भवती|गर्भवति|garbhvati|garbhwati|pregnant|नवजात|newborn|बच्चा|बच्ची|child|अन्य|other)';
+  const category = '(?:गर्भवती|गर्भवति|garbhvati|garbhwati|pregnant|प्रसूता|माँ\\s+बच्चा\\s+दोनों|नवजात|newborn|बच्चा|बच्ची|child|अन्य|other)';
   const withoutPrefix = text.replace(new RegExp(`^${category}${end}[,，।\\s]+`, 'u'), '');
   const boundary = new RegExp(`[,，।]|\\s+(?=(?:${number}(?:वें|वां|वाँ)?\\s*(?:महीन|mahine))|${category}${end}|(?:का|की|के)\\s+(?:${category}|बी\\s*पी|bp|व(?:ज़|ज)न|weight)|(?:महीना|बी\\s*पी|bp|व(?:ज़|ज)न|weight|आयरन|iron|अगली|अगला)${end})`, 'iu');
   const sourceName = raw.trim().slice(text.length - withoutPrefix.length).split(boundary)[0].trim();
   const name = sourceName.replace(/\s+(?:जी|का|की|के)$/u, '');
   const hasBoundary = withoutPrefix !== text || name !== text;
+  const categoryValue = categoryOf(text);
+  const date = visitDate(text.split(followup).at(-1), now);
   return {
-    name: hasBoundary && !/^(?:बी\s*पी|bp|व(?:ज़|ज)न|weight)\s/i.test(name) && /^[\p{L}\p{M} .'-]{2,80}$/u.test(name) ? name : '', category: categoryOf(text),
-    date: visitDate(text.split(followup).at(-1), now),
-    ...visitMeasurements(raw, categoryOf(text)),
+    name: hasBoundary ? patientName(name) : '', category: categoryValue,
+    date,
+    ...(date && /^\d{1,2}\/\d{1,2}$/.test(text) ? {} : visitMeasurements(text.split(followup)[0], categoryValue)),
     medicine: Object.entries(treatments(raw)).filter(([, given]) => given).map(([name]) => name).join(', '),
     raw,
   };
+}
+
+export function patientName(raw) {
+  const name = raw.trim().replace(/\s+जी[।.]?$/, '');
+  const first = normalize(name).split(/\s+/)[0];
+  const reserved = ['कल','आज','परसों','परसो','यह','ये','वह','हाँ','हां','हा','नहीं','नही','ना','जी','मुझे','हेलो','नमस्ते','अगली','अगले','बीपी','बी','bp','वजन','वज़न','weight','किसकी', ...weekdays];
+  return !reserved.includes(first) && !/[?।!,]/.test(name) && /^[\p{L}\p{M} .'-]{2,80}$/u.test(name) ? name : '';
 }
 
 export function dueThisWeek(records, now = new Date()) {
