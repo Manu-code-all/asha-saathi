@@ -1,0 +1,13 @@
+services:
+  app:
+    build:
+      context: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      ASHA_DATABASE: /data/asha-demo.sqlite3
+    volumes:
+      - worker-data:/data
+
+volumes:
+  worker-data:

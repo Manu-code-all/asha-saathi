@@ -10,7 +10,29 @@ Hindi is available now. Maithili and Magahi are planned after testing.
 
 ## Run
 
-From this directory run `python -m http.server 8000` and open `http://localhost:8000`. For a phone, serve these files from an HTTPS static host and open it in Android Chrome. Allow microphone access and check for a Hindi text-to-speech voice. Use **Type instead** on devices where recognition is unavailable.
+From this directory run `python server.py` and open `http://localhost:8000`. For a phone demo, open the GitHub Pages link in Android Chrome. Allow microphone access and check for a Hindi text-to-speech voice. Use **Type instead** when recognition is unavailable.
+
+## Running with Docker
+
+From the repository root, run:
+
+```sh
+docker compose up --build
+```
+
+Open [http://localhost:8000](http://localhost:8000).
+
+To enable local demo sign-in, provision a worker account. The command asks for a passphrase without displaying it. Use a unique demo passphrase.
+
+```sh
+docker compose exec app python server.py --create-worker demo-worker
+```
+
+On the desktop without Docker, use `python server.py --create-worker demo-worker` instead. Sign in under **और → खाता और डेटा** and use **ऑफ़लाइन और सिंक** to save a copy to the local SQLite server or restore it. Sync requires an explicit action and rejects uploads from a stale revision. A restore replaces this browser’s profiles and visits after confirmation. Docker persists copies in the `worker-data` volume.
+
+## Pilot workspace
+
+The **और** tab has patient profiles and history, rescheduling, language testing, reporting, and pilot support. Visits can link to a patient profile. After an initial online load, the service worker can open the cached app and typed entry works offline. Supported browsers can install the app from the browser menu. GitHub Pages serves the static demo. Account and sync controls activate when the local demo server is available.
 
 ## Demo script
 
@@ -25,7 +47,7 @@ Dates such as “पंद्रह दिन बाद,” “अगले ह�
 
 Browser recognition can require internet and can mishear speech. The parser supports a bounded Hindi vocabulary, mixed terms such as BP and iron, and common relative dates. The device determines available speech synthesis voices. Browser storage is specific to the device and site. Additional Indian languages, offline speech recognition, and government system integration are future work. Each language will be tested with speakers before rollout.
 
-Chrome's speech recognition may send microphone audio to its speech service (Google on Chrome). Asha Saathi stores no audio. It saves the transcript as notes, structured fields, save time, and elapsed time from the first mic tap or typed submission to confirmation. The elapsed time includes pauses. Browser storage is unencrypted. Use fictional information for this demo. The page needs to load before typed entry is available. There is no service worker, installable app, or offline sync queue.
+Chrome's speech recognition may send microphone audio to its speech service (Google on Chrome). Asha Saathi stores no audio. It saves the transcript as notes, structured fields, save time, and elapsed time from the first mic tap or typed submission to confirmation. The elapsed time includes pauses. Browser and local SQLite storage are unencrypted. Use fictional information. The local server is for a single-machine demo. Production identity, encrypted storage, automatic sync, push notifications, additional languages, and approved government-system integration remain future work.
 
 ## Run regression tests
 

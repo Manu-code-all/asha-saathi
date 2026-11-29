@@ -1,4 +1,6 @@
 import { categoryOf, dateKey, dueThisWeek, invalidMeasurement, normalize, parseVisit, patientName, treatments, visitDate, visitMeasurements } from './visits.mjs';
+import { mountWorkspace } from './workspace.mjs';
+import { mountSync } from './sync.mjs';
 
 const $ = id => document.getElementById(id);
 const storageKey = 'asha-saathi-visits-v1';
@@ -25,6 +27,7 @@ let turnStartedAt;
 let replacement;
 let allowDuplicate = false;
 let unreadable = [];
+let workspace;
 const speech = window.speechSynthesis;
 let hindiVoice;
 function loadVoice() {
@@ -125,6 +128,7 @@ function showDue(query) {
   if (query === 'overdue') say('छूटी हुई मुलाकातों की सूची नीचे है।', overdue.length ? overdue.map(visitLabel).join('। ') : 'कोई छूटी हुई मुलाकात नहीं है।');
   else if (query) say(query === 'today' ? 'आज की सूची नीचे है।' : 'इस हफ़्ते की सूची नीचे है।', lines.join('। '));
   if (query && window.location && window.location.hash !== '#visits') window.location.hash = 'visits';
+  workspace?.render();
 }
 
 function showDraft(prefix = '') {
@@ -142,6 +146,7 @@ function showDraft(prefix = '') {
   ].filter(Boolean);
   $('draft').hidden = !lines.length;
   $('review').hidden = false;
+  workspace?.updateDraft(draft);
   $('review').className = measurementQuestions[pending] ? 'panel review needs-review' : 'panel review';
   $('draft').textContent = lines.join('\n');
   if (draft.raw) $('draft').textContent += `\nनोट्स — ${draft.raw}`;
@@ -166,6 +171,7 @@ function resetDraft() {
   allowDuplicate = false;
   $('draft').hidden = true;
   $('review').hidden = true;
+  workspace?.updateDraft(null);
   $('confirm').hidden = true;
   $('discard').hidden = true;
   $('decision').hidden = true;
@@ -173,7 +179,13 @@ function resetDraft() {
 
 function save(duplicateConfirmed = false) {
   if (!draft || pending || correcting || replacement) return;
-  const samePatient = record => normalize(record.name) === normalize(draft.name);
+  if (workspace?.needsPatientChoice()) {
+    say('इस नाम के एक से ज़्यादा प्रोफ़ाइल हैं। पहले सही मरीज़ चुनें।');
+    $('visit-patient').focus();
+    return;
+  }
+  const patientId = workspace?.patientId();
+  const samePatient = record => record.patientId || patientId ? record.patientId === patientId : normalize(record.name) === normalize(draft.name);
   if (duplicateConfirmed !== true && records.some(record => samePatient(record) && record.date === draft.date)) {
     allowDuplicate = true;
     showDraft();
@@ -181,7 +193,7 @@ function save(duplicateConfirmed = false) {
   }
   const savedAt = Date.now();
   const updated = records.map(record => samePatient(record) && !record.done ? {...record, done: true} : record);
-  if (!persist([...updated, {...draft, recordedAt: new Date(savedAt).toISOString(), entryDurationMs: savedAt - startedAt}])) return;
+  if (!persist([...updated, {...draft, patientId, recordedAt: new Date(savedAt).toISOString(), entryDurationMs: savedAt - startedAt}])) return;
   resetDraft();
   showDue();
   say('✓ भ्रमण सेव हो गया।');
@@ -316,6 +328,7 @@ $('cancel').addEventListener('click', () => {
 $('clear-records').addEventListener('click', () => {
   if (!window.confirm('इस फ़ोन पर सेव किए गए सभी भ्रमण मिटाएँ?')) return;
   try {
+    workspace?.clearPatients();
     localStorage.removeItem(storageKey);
   } catch {
     say('रिकॉर्ड मिट नहीं सके। फिर कोशिश करें।');
@@ -373,7 +386,8 @@ $('mic').addEventListener('click', () => {
 
 function updateNavigation() {
   const tabs = [...document.querySelectorAll('.bottom-nav a')];
-  const active = tabs.find(tab => tab.hash === window.location.hash) || tabs[0];
+  const hash = window.location.hash;
+  const active = tabs.find(tab => tab.hash === hash) || (hash && document.getElementById(hash.slice(1))?.classList.contains('screen') ? tabs.at(-1) : tabs[0]);
   for (const tab of tabs) {
     if (tab === active) tab.setAttribute('aria-current', 'page');
     else tab.removeAttribute('aria-current');
@@ -381,6 +395,32 @@ function updateNavigation() {
 }
 
 if (window.location) {
+  workspace = mountWorkspace({
+    getRecords: () => records,
+    saveRecords(updated) {
+      if (!persist(updated)) return false;
+      showDue();
+      return true;
+    },
+    announce() {
+      const sample = 'नमस्ते। यह आशा साथी की हिंदी आवाज़ है।';
+      say(sample);
+      $('language-status').textContent = hindiVoice ? sample : `${sample} अगर आवाज़ न आए तो फ़ोन की हिंदी आवाज़ सेटिंग जाँचें।`;
+    },
+  });
+  mountSync({
+    getWorkspace: () => ({ patients: workspace.patients(), records }),
+    replaceWorkspace(result) {
+      const previous = workspace.patients();
+      workspace.replacePatients(result.patients);
+      if (!persist(result.records)) {
+        workspace.replacePatients(previous);
+        throw new Error('local_write_failed');
+      }
+      showDue();
+    },
+    hasDraft: () => Boolean(draft),
+  });
   window.addEventListener('hashchange', updateNavigation);
   updateNavigation();
 }

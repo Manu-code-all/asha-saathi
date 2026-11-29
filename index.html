@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fbf7f0">
   <meta name="description" content="Hindi-first mobile web prototype for ASHA workers. Starting in Bihar.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/asha-192.png" type="image/png">
   <title>आशा साथी — भ्रमण रजिस्टर</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&amp;display=swap">
   <link rel="stylesheet" href="style.css">
@@ -17,6 +19,7 @@
     <symbol id="icon-records" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 13h8m-8 4h8m-8-8h2"/></symbol>
     <symbol id="icon-edit" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l1-5L17 3a2 2 0 0 1 3 3L8 19Z"/></symbol>
     <symbol id="icon-sound" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="icon-more" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
   </svg>
   <div class="app-shell">
     <header class="app-header">
@@ -55,6 +58,7 @@
         <div id="review" class="panel review" hidden>
           <h2>जाँचें और सेव करें</h2>
           <div id="draft" hidden></div>
+          <div id="patient-link" class="field" hidden><label for="visit-patient">परिवार के रिकॉर्ड से जोड़ें</label><select id="visit-patient"></select></div>
           <div id="confirm" class="actions" hidden><button id="save" type="button">हाँ, सेव करें</button><button id="cancel" type="button" class="secondary">सुधारें</button></div>
           <div id="decision" class="actions notice" hidden><button id="accept-decision" type="button"></button><button id="reject-decision" class="secondary" type="button"></button></div>
           <button id="discard" class="secondary" type="button" hidden>रद्द करें / नया भ्रमण</button>
@@ -66,12 +70,97 @@
         <p>पूछें “इस हफ़्ते किसकी मुलाकात है?”</p>
         <section class="panel visits-group" aria-labelledby="due-title"><h2 id="due-title">इस हफ़्ते की मुलाकातें</h2><ul id="list" class="record-list" aria-live="polite"></ul></section>
         <section class="panel visits-group overdue" aria-labelledby="overdue-title"><h2 id="overdue-title">छूटी हुई मुलाकातें</h2><ul id="overdue" class="record-list"></ul></section>
+        <a class="panel utility-link" href="#reminders">फ़ॉलो-अप और रिमाइंडर</a>
       </section>
 
       <section id="records" class="screen" aria-labelledby="records-title">
         <h1 id="records-title" tabindex="-1">रिकॉर्ड</h1><p>इस फ़ोन में सेव किए गए भ्रमण</p>
+        <a class="panel utility-link" href="#patients">मरीज़ और परिवार देखें</a>
         <ul id="all-records" class="record-list saved-list"></ul>
         <button id="clear-records" type="button" class="secondary danger">सब डेटा मिटाएँ</button>
+      </section>
+
+      <section id="more" class="screen" aria-labelledby="more-title">
+        <h1 id="more-title">और विकल्प</h1>
+        <div class="menu-grid">
+          <a class="panel utility-link" href="#patients">मरीज़ और परिवार<span>खोजें, नया प्रोफ़ाइल बनाएँ और पुराने भ्रमण देखें</span></a>
+          <a class="panel utility-link" href="#reminders">फ़ॉलो-अप और रिमाइंडर<span>तय तारीखें देखें और बदलें</span></a>
+          <a class="panel utility-link" href="#account">खाता और डेटा<span>डिवाइस, सुरक्षा और बैकअप</span></a>
+          <a class="panel utility-link" href="#sync">ऑफ़लाइन और सिंक<span>कनेक्शन और इस फ़ोन पर सेव रिकॉर्ड</span></a>
+          <a class="panel utility-link" href="#language">भाषा और आवाज़<span>हिंदी और आगे की भाषाएँ</span></a>
+          <a class="panel utility-link" href="#reporting">रिपोर्टिंग<span>भ्रमण का सारांश और स्वास्थ्य प्रणाली</span></a>
+          <a class="panel utility-link" href="#pilot">पायलट और सहायता<span>पायलट के मापदंड और ऐप की मदद</span></a>
+        </div>
+      </section>
+
+      <section id="patients" class="screen" aria-labelledby="patients-title">
+        <div class="section-heading"><h1 id="patients-title">मरीज़ और परिवार</h1></div>
+        <label class="field">नाम, परिवार या गाँव खोजें<input id="patient-search" type="search"></label>
+        <details class="panel" id="patient-editor">
+          <summary>नया मरीज़ जोड़ें</summary>
+          <form id="patient-form" class="fields">
+            <label class="field">मरीज़ का नाम<input name="name" required maxlength="80"></label>
+            <label class="field">परिवार का नाम (वैकल्पिक)<input name="household" maxlength="80"></label>
+            <label class="field">गाँव (वैकल्पिक)<input name="village" maxlength="80"></label>
+            <button type="submit">प्रोफ़ाइल सेव करें</button>
+          </form>
+        </details>
+        <p id="patient-status" role="status"></p>
+        <ul id="patient-list" class="record-list saved-list"></ul>
+        <div id="patient-history" class="panel" hidden><h2 id="history-title" tabindex="-1"></h2><ul id="history-list" class="record-list"></ul></div>
+      </section>
+
+      <section id="reminders" class="screen" aria-labelledby="reminders-title">
+        <h1 id="reminders-title">फ़ॉलो-अप और रिमाइंडर</h1>
+        <p>खुली मुलाकात की तारीख बदलें। पूरी मुलाकात को मुलाकातें टैब से बंद करें।</p>
+        <ul id="reminder-list" class="record-list saved-list"></ul>
+        <p id="reminder-status" role="status"></p>
+        <div class="panel"><h2>फ़ोन नोटिफ़िकेशन</h2><p>अगले चरण में तय तारीख पर रिमाइंडर भेजे जा सकेंगे। अभी तारीखें ऐप में दिखती हैं।</p></div>
+      </section>
+
+      <section id="account" class="screen" aria-labelledby="account-title">
+        <h1 id="account-title">खाता और डेटा</h1>
+        <div class="panel"><h2>इस डिवाइस पर डेमो</h2><p id="account-status" role="status">केवल काल्पनिक जानकारी दर्ज करें। इस साइट पर रिकॉर्ड ब्राउज़र में रहते हैं।</p>
+          <form id="worker-login" class="fields" hidden>
+            <label class="field">कार्यकर्ता का यूज़रनेम<input name="username" autocomplete="username" required maxlength="64"></label>
+            <label class="field">पासफ़्रेज़<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+            <button type="submit">साइन इन करें</button>
+          </form>
+          <button id="worker-logout" type="button" class="secondary" hidden>साइन आउट करें</button>
+        </div>
+        <div class="panel"><h2>कार्यकर्ता खाता और बैकअप</h2><p>लोकल डेमो सर्वर पर हर खाते की अलग कॉपी रखी जाती है। असली रिकॉर्ड के लिए सुरक्षित होस्टिंग, भूमिकाएँ और बैकअप नीति तय होनी बाकी है।</p></div>
+        <a class="panel utility-link" href="#records">सेव रिकॉर्ड और डेटा हटाने के विकल्प</a>
+      </section>
+
+      <section id="sync" class="screen" aria-labelledby="sync-title">
+        <h1 id="sync-title">ऑफ़लाइन और सिंक</h1>
+        <div class="panel"><h2>कनेक्शन</h2><p id="connection-status" role="status"></p></div>
+        <div class="panel"><h2>इस फ़ोन के रिकॉर्ड</h2><p id="device-record-count"></p><p id="sync-server-status" role="status">इस पेज पर सर्वर सिंक उपलब्ध नहीं है।</p>
+          <div id="sync-actions" class="actions" hidden>
+            <button id="sync-upload" type="button">लोकल सर्वर पर सेव करें</button>
+            <button id="sync-download" type="button" class="secondary">सर्वर की कॉपी लें</button>
+          </div>
+        </div>
+        <div class="panel"><h2>फ़ोन पर जोड़ें</h2><p id="offline-status">पहली बार इंटरनेट से खोलें। Chrome में इंस्टॉल विकल्प उपलब्ध होने पर ऐप को होम स्क्रीन पर जोड़ें।</p><a class="utility-link" href="#record">लिखकर भ्रमण दर्ज करें</a></div>
+      </section>
+
+      <section id="language" class="screen" aria-labelledby="language-title">
+        <h1 id="language-title">भाषा और आवाज़</h1>
+        <div class="panel"><h2>हिन्दी</h2><p>वर्तमान भाषा। रिकॉर्ड बोलकर या लिखकर दर्ज करें।</p><button id="test-hindi" type="button" class="secondary">हिंदी आवाज़ सुनें</button><p id="language-status" role="status"></p></div>
+        <div class="panel"><h2>मैथिली और मगही</h2><p>इन भाषाओं को बोलने वाले कार्यकर्ताओं के साथ परीक्षण के बाद जोड़ने की योजना है।</p></div>
+      </section>
+
+      <section id="reporting" class="screen" aria-labelledby="reporting-title">
+        <h1 id="reporting-title">रिपोर्टिंग</h1>
+        <div class="panel"><h2>इस डिवाइस का सारांश</h2><dl id="report-metrics" class="metrics"></dl></div>
+        <div class="panel"><h2>स्वास्थ्य प्रणाली से जुड़ाव</h2><p>इस डेमो में सरकारी सिस्टम को कोई रिकॉर्ड नहीं भेजा जाता। जोड़ने के लिए विभाग की अनुमति और रिपोर्ट फ़ॉर्मेट तय होना बाकी है।</p></div>
+      </section>
+
+      <section id="pilot" class="screen" aria-labelledby="pilot-title">
+        <h1 id="pilot-title">पायलट और सहायता</h1>
+        <div class="panel"><h2>बिहार पायलट</h2><p>प्रस्तावित पायलट में दो जिलों में 50 आशा कार्यकर्ता आठ हफ़्तों तक भाग लेंगी। पहले हफ़्ते में मौजूदा प्रक्रिया का समय और रिकॉर्ड की गुणवत्ता मापी जाएगी।</p></div>
+        <div class="panel"><h2>डेमो में अभी क्या माप सकते हैं?</h2><dl id="pilot-metrics" class="metrics"></dl><p>सही फ़ील्ड, समय पर भ्रमण और साप्ताहिक उपयोग जाँचने के लिए पायलट में अलग समीक्षा होगी।</p></div>
+        <div class="panel"><h2>मदद</h2><p>माइक काम न करे तो भ्रमण दर्ज करें स्क्रीन पर “लिखकर जारी रखें” चुनें। पायलट में सहायता के लिए जिला संपर्क तय किया जाएगा।</p><a class="utility-link" href="#record">भ्रमण दर्ज करने पर लौटें</a></div>
       </section>
     </main>
 
@@ -80,6 +169,7 @@
       <a href="#record"><svg class="icon" aria-hidden="true"><use href="#icon-mic"/></svg>भ्रमण दर्ज</a>
       <a href="#visits"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg>मुलाकातें</a>
       <a href="#records"><svg class="icon" aria-hidden="true"><use href="#icon-records"/></svg>रिकॉर्ड</a>
+      <a href="#more"><svg class="icon" aria-hidden="true"><use href="#icon-more"/></svg>और</a>
     </nav>
   </div>
   <script type="module" src="app.mjs"></script>

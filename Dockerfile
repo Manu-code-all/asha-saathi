@@ -1,0 +1,8 @@
+FROM python:3.13-slim
+
+WORKDIR /app
+COPY index.html style.css app.mjs visits.mjs workspace.mjs sync.mjs manifest.webmanifest sw.js server.py ./
+COPY icons/ ./icons/
+
+EXPOSE 8000
+CMD ["python", "server.py", "--bind", "0.0.0.0"]
