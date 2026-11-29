@@ -6,7 +6,11 @@ Hindi is available now. Maithili and Magahi are planned after testing.
 
 [Open the live demo on GitHub Pages](https://manu-code-all.github.io/asha-saathi/)
 
-![Hindi visit review screen with a fictional newborn visit](review-screen.png)
+![Asha Saathi home screen with the Hindi voice-entry action and follow-ups](docs/home.png)
+
+![Asha Saathi workspace menu for patients, reminders, accounts, language, reporting, and support](docs/workspace.png)
+
+Hackathon materials include the [six-slide pitch PDF](asha-saathi-pitch.pdf), [editable PowerPoint](asha-saathi-pitch.pptx), and [demo script](demo-script.md).
 
 ## Run
 
