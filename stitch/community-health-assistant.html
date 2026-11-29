@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+
+<html lang="hi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>आशा साथी - Asha Saathi</title>
+<!-- Google Fonts: Noto Sans Devanagari & Plus Jakarta Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 with Plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              cream: '#FBF7EE',
+              cardBg: '#FFFFFF',
+              darkGreen: '#0B4938',
+              forest: '#123B2F',
+              accentOrange: '#E06B14',
+              mintSoft: '#EBF5F0',
+              mintBadge: '#BFE7D0',
+              badgeText: '#10523C',
+              textPrimary: '#163126',
+              textSecondary: '#4A6B5D',
+              borderLight: '#E8E4DA',
+              alertBg: '#FDF0DE',
+              alertBorder: '#F5C88E',
+              alertText: '#873B00',
+              orangeBtn: '#D6650D'
+            }
+          },
+          fontFamily: {
+            devanagari: ['"Noto Sans Devanagari"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif']
+          },
+          boxShadow: {
+            card: '0 2px 10px rgba(0, 0, 0, 0.03)',
+            elevated: '0 8px 20px rgba(11, 73, 56, 0.15)'
+          }
+        }
+      }
+    }
+  </script>
+<!-- BEGIN: Custom Styles -->
+<style data-purpose="base-typography">
+    body {
+      font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #ECE7DE;
+      color: #163126;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+  </style>
+<style data-purpose="layout-mobile-frame">
+    .mobile-viewport {
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: #FBF7EE;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    /* Custom audio waves animation */
+    @keyframes pulse-wave {
+      0%, 100% { height: 8px; }
+      50% { height: 22px; }
+    }
+    .wave-bar-1 { animation: pulse-wave 1.2s infinite ease-in-out; }
+    .wave-bar-2 { animation: pulse-wave 1.5s infinite ease-in-out 0.2s; }
+    .wave-bar-3 { animation: pulse-wave 1.1s infinite ease-in-out 0.4s; }
+    .wave-bar-4 { animation: pulse-wave 1.4s infinite ease-in-out 0.1s; }
+    .wave-bar-5 { animation: pulse-wave 1.3s infinite ease-in-out 0.3s; }
+  </style>
+<!-- END: Custom Styles -->
+</head>
+<body class="flex justify-center items-center min-h-screen">
+<!-- BEGIN: Mobile App Container -->
+<div class="mobile-viewport w-full" data-purpose="app-shell">
+<!-- BEGIN: Native Status Bar -->
+<header class="w-full pt-3 px-6 pb-2 flex justify-between items-center text-xs font-semibold text-gray-800" data-purpose="status-bar">
+<span class="tracking-tight text-sm font-bold">9:30</span>
+<div class="flex items-center space-x-2">
+<!-- Signal / Wifi / Battery -->
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 24 24">
+<path d="M12 3c-4.97 0-9.28 2.2-12 5.68l12 14.32 12-14.32c-2.72-3.48-7.03-5.68-12-5.68z"></path>
+</svg>
+<svg class="w-3.5 h-3.5" fill="currentColor" viewbox="0 0 24 24">
+<path d="M2 22h20V2z"></path>
+</svg>
+<div class="flex items-center space-x-1">
+<span class="text-[11px] font-bold">100%</span>
+<svg class="w-4 h-4" fill="currentColor" viewbox="0 0 24 24">
+<path d="M17 4h-3V2h-4v2H7v18h10V4z"></path>
+</svg>
+</div>
+</div>
+</header>
+<!-- END: Native Status Bar -->
+<!-- BEGIN: Brand Header & Notification -->
+<div class="px-5 pt-3 pb-2 flex justify-between items-center" data-purpose="brand-bar">
+<!-- Logo + Name -->
+<div class="flex items-center space-x-2">
+<div class="relative w-8 h-8 flex items-center justify-center">
+<!-- Seedling with Orange Cross Badge -->
+<svg class="w-8 h-8 text-[#14533C]" fill="currentColor" viewbox="0 0 36 36">
+<path d="M18 20 C18 10, 10 7, 7 8 C5 15, 10 20, 18 20 Z" fill="#13593E"></path>
+<path d="M18 20 C18 10, 26 7, 29 8 C31 15, 26 20, 18 20 Z" fill="#1A6D4D"></path>
+<path d="M18 20 L18 29 C18 31, 16 32, 15 32" fill="none" stroke="#104D36" stroke-linecap="round" stroke-width="2.5"></path>
+</svg>
+<div class="absolute -top-1 -right-0.5 w-3.5 h-3.5 bg-[#E66914] text-white flex items-center justify-center font-bold text-[10px] rounded-sm shadow-sm leading-none">
+            +
+          </div>
+</div>
+<div class="flex flex-col">
+<span class="text-xl font-bold tracking-tight text-[#163628] leading-tight flex items-center">
+            आशा साथी
+          </span>
+<div class="w-16 h-1 bg-[#E66914] rounded-full mt-0.5 opacity-90"></div>
+</div>
+</div>
+<!-- Notification Bell -->
+<button aria-label="Notifications" class="relative p-2 rounded-full hover:bg-stone-200/50 transition">
+<svg class="w-6 h-6 text-[#17382B]" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span class="absolute top-1.5 right-2 w-2.5 h-2.5 bg-[#E66914] rounded-full ring-2 ring-[#FBF7EE]"></span>
+</button>
+</div>
+<!-- END: Brand Header & Notification -->
+<!-- BEGIN: Greeting & Asha Worker Illustration Header -->
+<section class="px-5 pt-3 pb-3 relative overflow-hidden" data-purpose="hero-greeting">
+<div class="flex justify-between items-end relative z-10">
+<!-- Greeting Text -->
+<div class="pb-1 max-w-[62%]">
+<h1 class="text-[25px] font-bold text-[#143126] leading-tight tracking-tight">
+            नमस्ते, सुनीता जी
+          </h1>
+<p class="text-[16px] font-semibold text-[#50685E] mt-1">
+            आज के भ्रमण
+          </p>
+</div>
+<!-- ASHA Worker SVG Illustration -->
+<div class="w-36 h-32 relative flex-shrink-0 -mb-1">
+<!-- Background Trees and Hut -->
+<svg class="absolute inset-0 w-full h-full" fill="none" viewbox="0 0 160 140">
+<!-- Rural trees backdrop -->
+<circle cx="45" cy="58" fill="#88BA98" fill-opacity="0.8" r="26"></circle>
+<circle cx="70" cy="52" fill="#A4CCA8" fill-opacity="0.7" r="22"></circle>
+<circle cx="120" cy="65" fill="#91BE9E" fill-opacity="0.6" r="20"></circle>
+<!-- Small Village Hut -->
+<polygon fill="#D6A775" points="18,74 44,55 70,74"></polygon>
+<rect fill="#F4EADB" height="26" width="36" x="26" y="74"></rect>
+<rect fill="#2E6B4F" height="20" width="12" x="38" y="80"></rect>
+<!-- ASHA Worker Woman Portrait -->
+<!-- Hair bun -->
+<circle cx="128" cy="46" fill="#143129" r="14"></circle>
+<!-- Face -->
+<circle cx="114" cy="42" fill="#FAD1A7" r="17"></circle>
+<!-- Hair bangs -->
+<path d="M99 42 C101 30, 114 26, 126 31 C122 36, 112 36, 102 44 Z" fill="#143129"></path>
+<!-- Smiling Eyes & Features -->
+<circle cx="106" cy="40" fill="#122720" r="1.6"></circle>
+<circle cx="116" cy="40" fill="#122720" r="1.6"></circle>
+<path d="M109 46 Q113 49 116 46" fill="none" stroke="#C4603B" stroke-linecap="round" stroke-width="1.3"></path>
+<!-- Traditional Bindi -->
+<circle cx="111" cy="36" fill="#BF211E" r="1.5"></circle>
+<!-- Neck -->
+<rect fill="#E8BD93" height="12" rx="3" width="8" x="110" y="56"></rect>
+<!-- Uniform / Saree (Mustard yellow blouse with White apron) -->
+<path d="M85 96 C85 70, 100 64, 114 64 C128 64, 145 70, 145 96 Z" fill="#E8A92A"></path>
+<path d="M98 67 L114 96 L130 67 Z" fill="#FFFFFF"></path>
+<!-- White medical apron drape -->
+<path d="M94 72 L114 96 L124 96 L102 70 Z" fill="#F8FAFC"></path>
+<path d="M112 65 L135 96 L143 93 L126 65 Z" fill="#FFFFFF"></path>
+<!-- Green Asha Cross Badge on Apron -->
+<rect fill="#156447" height="2.8" rx="0.5" width="8" x="118" y="78"></rect>
+<rect fill="#156447" height="8" rx="0.5" width="2.8" x="120.6" y="75.4"></rect>
+</svg>
+</div>
+</div>
+</section>
+<!-- END: Greeting & Asha Worker Illustration Header -->
+<!-- BEGIN: Main Content Area -->
+<main class="px-4 space-y-4 pb-24" data-purpose="primary-content">
+<!-- BEGIN: Hero Voice Action Card -->
+<section class="bg-[#0B4837] rounded-[24px] p-5 text-white shadow-elevated relative overflow-hidden" data-purpose="voice-recording-card">
+<div class="flex justify-between items-start">
+<!-- Card Info -->
+<div class="max-w-[58%]">
+<h2 class="text-[22px] font-bold tracking-tight text-white leading-snug">
+              भ्रमण दर्ज करें
+            </h2>
+<p class="text-[13px] text-[#A9D7C2] mt-1 leading-normal font-medium">
+              मरीज़ की जानकारी अपनी भाषा में बोलें
+            </p>
+</div>
+<!-- Circular Voice Mic Radiating Button -->
+<div class="relative flex items-center justify-center">
+<!-- Audio Vibration Waves -->
+<div class="absolute -left-12 flex items-center space-x-1 h-8">
+<span class="w-1 bg-[#4EA884] rounded-full wave-bar-1 h-2"></span>
+<span class="w-1 bg-[#4EA884] rounded-full wave-bar-2 h-4"></span>
+<span class="w-1 bg-[#4EA884] rounded-full wave-bar-3 h-6"></span>
+<span class="w-1 bg-[#4EA884] rounded-full wave-bar-4 h-3"></span>
+<span class="w-1 bg-[#4EA884] rounded-full wave-bar-5 h-5"></span>
+</div>
+<!-- Big White Mic Button -->
+<button aria-label="Record voice note" class="w-[72px] h-[72px] bg-white rounded-full flex items-center justify-center shadow-lg active:scale-95 transition-transform">
+<svg class="w-8 h-8 text-[#0B4837]" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24">
+<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+<path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+<line x1="12" x2="12" y1="19" y2="22"></line>
+</svg>
+</button>
+<!-- Mic Rays -->
+<div class="absolute -top-1 -right-1 text-[#F0B849]">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5" viewbox="0 0 24 24">
+<line x1="18" x2="21" y1="6" y2="3"></line>
+<line x1="13" x2="15" y1="2" y2="4"></line>
+<line x1="22" x2="20" y1="11" y2="12"></line>
+</svg>
+</div>
+</div>
+</div>
+<!-- Pill CTA Button -->
+<button class="mt-4 w-full bg-white text-[#114938] font-bold text-[16px] py-3 px-4 rounded-full flex items-center justify-center space-x-2 shadow hover:bg-stone-50 active:scale-[0.98] transition">
+<svg class="w-5 h-5 text-[#114938]" fill="none" stroke="currentColor" stroke-width="2.4" viewbox="0 0 24 24">
+<path d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<span>बोलकर दर्ज करें</span>
+</button>
+</section>
+<!-- END: Hero Voice Action Card -->
+<!-- BEGIN: Next Appointment Card (अगली मुलाकात) -->
+<section class="bg-white rounded-[20px] p-4 border border-[#ECE6D9] shadow-card" data-purpose="next-visit-card">
+<!-- Section Header -->
+<div class="flex items-center space-x-2 mb-3">
+<svg class="w-5 h-5 text-[#1C3E32]" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<rect height="18" rx="3" stroke-width="2" width="18" x="3" y="4"></rect>
+<line x1="16" x2="16" y1="2" y2="6"></line>
+<line x1="8" x2="8" y1="2" y2="6"></line>
+<line x1="3" x2="21" y1="10" y2="10"></line>
+<circle cx="8" cy="14" fill="currentColor" r="1"></circle>
+<circle cx="12" cy="14" fill="currentColor" r="1"></circle>
+<circle cx="16" cy="14" fill="currentColor" r="1"></circle>
+</svg>
+<h3 class="text-[17px] font-bold text-[#193A2E]">
+            अगली मुलाकात
+          </h3>
+</div>
+<!-- Inner Schedule Box -->
+<div class="bg-[#F3FAF5] rounded-[16px] p-3 flex items-center justify-between">
+<div class="flex items-center space-x-3">
+<!-- Illustrated Avatar: Woman / Patient -->
+<div class="w-12 h-12 bg-[#E1F1E8] rounded-xl flex items-center justify-center border border-[#CFE8DB]">
+<svg class="w-8 h-8 text-[#1E5C44]" fill="none" viewbox="0 0 40 40">
+<!-- Saree Drape & Woman Line Illustration -->
+<circle cx="20" cy="14" r="5.5" stroke="#164D37" stroke-width="2"></circle>
+<path d="M14.5 15 C14.5 9, 25.5 9, 25.5 15" stroke="#164D37" stroke-width="2"></path>
+<path d="M9 32 C9 25 15 22 20 22 C25 22 31 25 31 32" stroke="#164D37" stroke-linecap="round" stroke-width="2"></path>
+<path d="M12 28 L23 22" stroke="#164D37" stroke-width="1.8"></path>
+</svg>
+</div>
+<!-- Details -->
+<div>
+<div class="flex items-center space-x-1.5 text-xs font-semibold text-[#406857]">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<rect height="18" rx="2" width="18" x="3" y="4"></rect>
+<line x1="16" x2="16" y1="2" y2="6"></line>
+<line x1="8" x2="8" y1="2" y2="6"></line>
+<line x1="3" x2="21" y1="10" y2="10"></line>
+</svg>
+<span>आज · 10:30 बजे</span>
+</div>
+<h4 class="text-[17px] font-bold text-[#143126] mt-0.5">
+                रीना देवी
+              </h4>
+</div>
+</div>
+<!-- Status Tag -->
+<span class="bg-[#B9E6CD] text-[#11503A] font-bold text-xs px-3 py-1.5 rounded-full">
+            आज
+          </span>
+</div>
+</section>
+<!-- END: Next Appointment Card -->
+<!-- BEGIN: This Week Group (इस हफ़्ते) -->
+<section class="bg-white rounded-[20px] p-4 border border-[#ECE6D9] shadow-card" data-purpose="weekly-schedule-card">
+<!-- Section Header -->
+<div class="flex items-center space-x-2 mb-3">
+<svg class="w-5 h-5 text-[#1C3E32]" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<h3 class="text-[17px] font-bold text-[#193A2E]">
+            इस हफ़्ते
+          </h3>
+</div>
+<div class="space-y-2.5">
+<!-- Row 1: Meena Kumari (Pregnant Mother) -->
+<div class="bg-[#F5F8F5] hover:bg-[#EEF5F0] rounded-[16px] p-3 flex items-center justify-between transition cursor-pointer">
+<div class="flex items-center space-x-3">
+<!-- Pregnant Woman Avatar -->
+<div class="w-12 h-12 bg-[#E1EFE7] rounded-xl flex items-center justify-center border border-[#D3E8DC]">
+<svg class="w-8 h-8 text-[#17533C]" fill="none" viewbox="0 0 40 40">
+<!-- Head -->
+<circle cx="20" cy="11" r="4.5" stroke="#164D37" stroke-width="1.8"></circle>
+<!-- Saree pallu over head -->
+<path d="M14 12 C14 6, 25 6, 26 12" stroke="#164D37" stroke-width="1.8"></path>
+<!-- Pregnant belly profile -->
+<path d="M17 17 C14 20, 14 26, 17 31 C21 31, 27 28, 25 21 C23 17, 20 17, 17 17 Z" stroke="#164D37" stroke-width="1.8"></path>
+</svg>
+</div>
+<!-- Info -->
+<div>
+<h4 class="text-[16px] font-bold text-[#153428]">
+                  मीना कुमारी
+                </h4>
+<p class="text-xs text-[#527063] font-medium mt-0.5">
+                  गर्भवती (7वाँ महीना)
+                </p>
+</div>
+</div>
+<!-- Chevron -->
+<svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" stroke-width="2.4" viewbox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<!-- Row 2: Rahul (Baby Vaccination) -->
+<div class="bg-[#F5F8F5] hover:bg-[#EEF5F0] rounded-[16px] p-3 flex items-center justify-between transition cursor-pointer">
+<div class="flex items-center space-x-3">
+<!-- Baby Avatar -->
+<div class="w-12 h-12 bg-[#E1EFE7] rounded-xl flex items-center justify-center border border-[#D3E8DC]">
+<svg class="w-8 h-8 text-[#17533C]" fill="none" viewbox="0 0 40 40">
+<!-- Baby Face -->
+<circle cx="20" cy="20" r="8.5" stroke="#164D37" stroke-width="1.8"></circle>
+<circle cx="17.5" cy="19" fill="#164D37" r="1.2"></circle>
+<circle cx="22.5" cy="19" fill="#164D37" r="1.2"></circle>
+<path d="M18 23 Q20 25 22 23" stroke="#164D37" stroke-linecap="round" stroke-width="1.5"></path>
+<!-- Baby hair curl -->
+<path d="M19 11.5 Q20 8.5 22 10" stroke="#164D37" stroke-linecap="round" stroke-width="1.8"></path>
+<!-- Baby ears -->
+<circle cx="11.5" cy="20" r="1.8" stroke="#164D37" stroke-width="1.5"></circle>
+<circle cx="28.5" cy="20" r="1.8" stroke="#164D37" stroke-width="1.5"></circle>
+</svg>
+</div>
+<!-- Info -->
+<div>
+<h4 class="text-[16px] font-bold text-[#153428]">
+                  राहुल
+                </h4>
+<p class="text-xs text-[#527063] font-medium mt-0.5">
+                  टीकाकरण (अगला डोज़)
+                </p>
+</div>
+</div>
+<!-- Chevron -->
+<svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" stroke-width="2.4" viewbox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+</div>
+</section>
+<!-- END: This Week Group -->
+<!-- BEGIN: Pending Reminder Alert Card -->
+<section class="bg-[#FDF2DE] border border-[#F6CCA0] rounded-[18px] p-3.5 flex items-center justify-between shadow-sm" data-purpose="alert-card">
+<div class="flex items-center space-x-3">
+<!-- Warning Icon -->
+<div class="w-8 h-8 rounded-full bg-[#E5781E] flex items-center justify-center text-white flex-shrink-0">
+<span class="font-extrabold text-base">!</span>
+</div>
+<!-- Divider -->
+<div class="h-6 w-[1.5px] bg-[#E2B383]"></div>
+<!-- Message -->
+<span class="text-[16px] font-bold text-[#1B3529]">
+            1 मुलाकात बाकी
+          </span>
+</div>
+<!-- Action Button -->
+<button class="bg-[#D8660B] active:bg-[#B95507] text-white text-sm font-bold px-4 py-2 rounded-full flex items-center space-x-1 shadow-sm transition">
+<span>देखें</span>
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24">
+<path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</button>
+</section>
+<!-- END: Pending Reminder Alert Card -->
+</main>
+<!-- END: Main Content Area -->
+<!-- BEGIN: Bottom Tab Navigation Bar -->
+<nav class="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto bg-white/95 backdrop-blur-md border-t border-[#ECE5D8] px-4 py-2.5 flex justify-between items-center z-50 shadow-lg" data-purpose="bottom-tab-bar">
+<!-- Home Tab (Active) -->
+<button aria-label="होम (मुख्य पृष्ठ)" class="flex flex-col items-center group">
+<div class="w-16 h-8 bg-[#114E3C] rounded-full flex items-center justify-center text-white transition">
+<svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24">
+<path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path>
+</svg>
+</div>
+<span class="text-xs font-bold text-[#114E3C] mt-0.5">होम</span>
+</button>
+<!-- Visits Tab -->
+<button aria-label="भ्रमण (दौरे)" class="flex flex-col items-center group text-[#4B675A] hover:text-[#114E3C] transition">
+<div class="w-12 h-8 flex items-center justify-center">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<span class="text-xs font-semibold mt-0.5">भ्रमण</span>
+</button>
+<!-- Registry / Records Tab -->
+<button aria-label="सूची (रजिस्टर)" class="flex flex-col items-center group text-[#4B675A] hover:text-[#114E3C] transition">
+<div class="w-12 h-8 flex items-center justify-center">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<rect height="16" rx="2" stroke-width="2" width="18" x="3" y="4"></rect>
+<path d="M7 8h10M7 12h10M7 16h6" stroke-linecap="round"></path>
+</svg>
+</div>
+<span class="text-xs font-semibold mt-0.5">सूची</span>
+</button>
+<!-- Profile Tab -->
+<button aria-label="प्रोफ़ाइल" class="flex flex-col items-center group text-[#4B675A] hover:text-[#114E3C] transition">
+<div class="w-12 h-8 flex items-center justify-center">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<span class="text-xs font-semibold mt-0.5">प्रोफ़ाइल</span>
+</button>
+</nav>
+<!-- END: Bottom Tab Navigation Bar -->
+<!-- BEGIN: Android / iOS Home Navigation Indicator -->
+<div class="fixed bottom-1 left-0 right-0 max-w-[430px] mx-auto flex justify-center pointer-events-none z-50">
+<div class="w-32 h-1 bg-stone-900/60 rounded-full mb-0.5"></div>
+</div>
+<!-- END: Home Indicator -->
+</div>
+<!-- END: Mobile App Container -->
+</body></html>

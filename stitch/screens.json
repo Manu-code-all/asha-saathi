@@ -1,0 +1,52 @@
+[
+  {
+    "file": "record-visit.html",
+    "name": "projects/18361985491179338919/screens/6f21fc8b6f4e40068f36a80eccbd2423",
+    "title": "भ्रमण दर्ज - आशा साथी"
+  },
+  {
+    "file": "review-and-save.html",
+    "name": "projects/18361985491179338919/screens/7ee4f9c755be4cf2876777b81e599497",
+    "title": "जाँचें और सेव करें - आशा साथी"
+  },
+  {
+    "file": "follow-up-visits.html",
+    "name": "projects/18361985491179338919/screens/31734f0567ce48e781139d01975e87b7",
+    "title": "मुलाकातें - आशा साथी"
+  },
+  {
+    "file": "home.html",
+    "name": "projects/18361985491179338919/screens/c98d1aeba00f4fa8b389f3cc09e4d00b",
+    "title": "होम - आशा साथी"
+  },
+  {
+    "file": "community-health-assistant.html",
+    "name": "projects/18361985491179338919/screens/fba3431571504fe9aafa84e196611b60",
+    "title": "Asha Saathi Community Health Assistant"
+  },
+  {
+    "file": "records.html",
+    "name": "projects/18361985491179338919/screens/9e4b1e6e460448129d805ca9bab46491",
+    "title": "रिकॉर्ड - आशा साथी"
+  },
+  {
+    "file": "type-visit.html",
+    "name": "projects/18361985491179338919/screens/819af8e013774749bbbfecbefabe5861",
+    "title": "लिखकर दर्ज करें - आशा साथी"
+  },
+  {
+    "file": "review-weight-validation.html",
+    "name": "projects/18361985491179338919/screens/93232eadb92b4ebf892e117c829efba5",
+    "title": "जाँचें और सेव करें - वज़न सत्यापन त्रुटि"
+  },
+  {
+    "file": "review-draft-confirmation.html",
+    "name": "projects/18361985491179338919/screens/60fa6146799345c393bfa45f460f454a",
+    "title": "जाँचें और सेव करें - ड्राफ्ट पुष्टि संवाद"
+  },
+  {
+    "file": "record-mic-error-offline.html",
+    "name": "projects/18361985491179338919/screens/6351376d4311456aa94f327d18879465",
+    "title": "भ्रमण दर्ज - माइक त्रुटि / ऑफ़लाइन"
+  }
+]

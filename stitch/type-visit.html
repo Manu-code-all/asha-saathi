@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="hi" class="h-full bg-[#FBF7F0]"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>लिखकर दर्ज करें - आशा साथी</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            devanagari: ['"Noto Sans Devanagari"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              primary: '#0F5C4A',
+              primaryDark: '#0A4235',
+              surface: '#FBF7F0',
+              card: '#FFFFFF',
+              border: '#E5DCCB',
+              textPrimary: '#1B2B26',
+              textMuted: '#5B6B64',
+              accentLight: '#DDEEE7',
+              inputBg: '#FFFFFF',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#FBF7F0] text-[#1B2B26] flex justify-center selection:bg-[#DDEEE7]" data-new-gr-c-s-check-loaded="14.1351.0" data-gr-ext-installed="">
+  <!-- Mobile Container (390px max-width, realistic viewport height) -->
+  <div class="w-full max-w-[390px] min-h-[844px] bg-[#FBF7F0] flex flex-col relative shadow-sm border-x border-[#E5DCCB]/60">
+    
+    <!-- TOP BAR -->
+    <header class="sticky top-0 z-30 bg-[#FBF7F0]/95 backdrop-blur-md px-4 py-3 flex items-center justify-between border-b border-[#E5DCCB]">
+      <div class="flex items-center gap-2">
+        <!-- Back Arrow Button (min 44x44 touch target) -->
+        <a href="{{DATA:SCREEN:SCREEN_21}}" aria-label="वापस जाएँ" class="w-11 h-11 -ml-1 rounded-full flex items-center justify-center text-[#1B2B26] hover:bg-[#E5DCCB]/40 active:scale-95 transition-all"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></a>
+        <h1 class="text-[20px] font-bold tracking-tight text-[#1B2B26] leading-none">
+          लिखकर दर्ज करें
+        </h1>
+      </div>
+
+      <!-- Right Action: Voice Recording Switch Pill (Min 44px touch) -->
+      <a href="{{DATA:SCREEN:SCREEN_21}}" class="h-9 px-3 rounded-full border border-[#0F5C4A] text-[#0F5C4A] bg-[#FFFFFF] hover:bg-[#DDEEE7]/50 active:scale-95 transition-all flex items-center gap-1.5 text-xs font-semibold shadow-xs"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg><span>बोलकर</span></a>
+    </header>
+
+    <!-- MAIN SCROLLABLE FORM AREA -->
+    <main class="flex-1 px-4 pt-4 pb-28 space-y-4">
+      
+      <!-- SUBTLE HELPER BANNER -->
+      <div class="px-3.5 py-2.5 rounded-xl bg-[#DDEEE7]/60 border border-[#0F5C4A]/20 flex items-center gap-2.5">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F5C4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <p class="text-xs text-[#1B2B26] leading-relaxed">
+          सभी आवश्यक जानकारी भरें ताकि रिकॉर्ड सुरक्षित दर्ज हो सके।
+        </p>
+      </div>
+
+      <!-- MAIN FORM CARD -->
+      <form class="bg-[#FFFFFF] rounded-2xl p-4 border border-[#E5DCCB] shadow-xs space-y-5" onsubmit="event.preventDefault();">
+        
+        <!-- Field 1: Beneficiary Name -->
+        <div class="space-y-1.5">
+          <label for="patient-name" class="block text-sm font-semibold text-[#1B2B26]">
+            लाभार्थी का नाम <span class="text-[#B42318]">*</span>
+          </label>
+          <div class="relative">
+            <input type="text" id="patient-name" name="patient_name" placeholder="जैसे: सुनीता देवी" class="w-full h-12 px-3.5 rounded-xl bg-[#FFFFFF] border border-[#E5DCCB] text-[#1B2B26] text-base placeholder-[#5B6B64]/70 focus:outline-none focus:ring-2 focus:ring-[#0F5C4A]/30 focus:border-[#0F5C4A] transition-all">
+          </div>
+        </div>
+
+        <!-- Field 2: Category Pills -->
+        <div class="space-y-2">
+          <label class="block text-sm font-semibold text-[#1B2B26]">
+            श्रेणी <span class="text-[#B42318]">*</span>
+          </label>
+          <div class="grid grid-cols-4 gap-2">
+            <!-- Option 1: गर्भवती (Selected) -->
+            <button type="button" class="min-h-[46px] px-2 py-2 rounded-xl bg-[#0F5C4A] text-white font-medium text-xs sm:text-sm flex items-center justify-center shadow-xs border border-[#0F5C4A] active:scale-95 transition-all">
+              गर्भवती
+            </button>
+            <!-- Option 2: नवजात -->
+            <button type="button" class="min-h-[46px] px-2 py-2 rounded-xl bg-[#FFFFFF] text-[#1B2B26] font-medium text-xs sm:text-sm flex items-center justify-center border border-[#E5DCCB] hover:bg-[#FBF7F0] active:scale-95 transition-all">
+              नवजात
+            </button>
+            <!-- Option 3: बच्चा -->
+            <button type="button" class="min-h-[46px] px-2 py-2 rounded-xl bg-[#FFFFFF] text-[#1B2B26] font-medium text-xs sm:text-sm flex items-center justify-center border border-[#E5DCCB] hover:bg-[#FBF7F0] active:scale-95 transition-all">
+              बच्चा
+            </button>
+            <!-- Option 4: अन्य -->
+            <button type="button" class="min-h-[46px] px-2 py-2 rounded-xl bg-[#FFFFFF] text-[#1B2B26] font-medium text-xs sm:text-sm flex items-center justify-center border border-[#E5DCCB] hover:bg-[#FBF7F0] active:scale-95 transition-all">
+              अन्य
+            </button>
+          </div>
+        </div>
+
+        <!-- Field 3: Two-column row (BP & Weight) -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <!-- Left: बीपी -->
+          <div class="space-y-1.5">
+            <label for="bp-input" class="block text-xs font-semibold text-[#1B2B26]">
+              बीपी (mmHg)
+            </label>
+            <input type="text" id="bp-input" name="bp" placeholder="जैसे: 120/80" class="w-full h-12 px-3 rounded-xl bg-[#FFFFFF] border border-[#E5DCCB] text-[#1B2B26] text-sm placeholder-[#5B6B64]/70 focus:outline-none focus:ring-2 focus:ring-[#0F5C4A]/30 focus:border-[#0F5C4A] transition-all">
+          </div>
+          <!-- Right: वज़न -->
+          <div class="space-y-1.5">
+            <label for="weight-input" class="block text-xs font-semibold text-[#1B2B26]">
+              वज़न (किलो)
+            </label>
+            <input type="number" step="0.1" id="weight-input" name="weight" placeholder="जैसे: 52" class="w-full h-12 px-3 rounded-xl bg-[#FFFFFF] border border-[#E5DCCB] text-[#1B2B26] text-sm placeholder-[#5B6B64]/70 focus:outline-none focus:ring-2 focus:ring-[#0F5C4A]/30 focus:border-[#0F5C4A] transition-all">
+          </div>
+        </div>
+
+        <!-- Field 4: Medicine / Advice -->
+        <div class="space-y-1.5 pt-1">
+          <label for="medicine-input" class="block text-sm font-semibold text-[#1B2B26]">
+            दवा / सलाह
+          </label>
+          <input type="text" id="medicine-input" name="medicine" placeholder="जैसे: आयरन की गोली दी" class="w-full h-12 px-3.5 rounded-xl bg-[#FFFFFF] border border-[#E5DCCB] text-[#1B2B26] text-base placeholder-[#5B6B64]/70 focus:outline-none focus:ring-2 focus:ring-[#0F5C4A]/30 focus:border-[#0F5C4A] transition-all">
+        </div>
+
+        <!-- Field 5: Next Visit -->
+        <div class="space-y-2 pt-1">
+          <label class="block text-sm font-semibold text-[#1B2B26]">
+            अगली मुलाकात <span class="text-[#B42318]">*</span>
+          </label>
+          
+          <!-- Quick-select date chips -->
+          <div class="flex items-center gap-2">
+            <button type="button" class="flex-1 min-h-[44px] px-2 py-2 rounded-xl bg-[#FFFFFF] text-[#1B2B26] font-medium text-xs border border-[#E5DCCB] hover:border-[#0F5C4A] hover:bg-[#DDEEE7]/30 active:scale-95 transition-all text-center">
+              कल
+            </button>
+            <button type="button" class="flex-1 min-h-[44px] px-2 py-2 rounded-xl bg-[#DDEEE7] text-[#0F5C4A] font-semibold text-xs border border-[#0F5C4A]/40 active:scale-95 transition-all text-center">
+              7 दिन बाद
+            </button>
+            <button type="button" class="flex-1 min-h-[44px] px-2 py-2 rounded-xl bg-[#FFFFFF] text-[#1B2B26] font-medium text-xs border border-[#E5DCCB] hover:border-[#0F5C4A] hover:bg-[#DDEEE7]/30 active:scale-95 transition-all text-center">
+              15 दिन बाद
+            </button>
+          </div>
+
+          <!-- Date Input Field -->
+          <div class="relative pt-1">
+            <input type="date" id="next-visit-date" name="next_visit_date" value="2026-12-07" class="w-full h-12 px-3.5 rounded-xl bg-[#FFFFFF] border border-[#E5DCCB] text-[#1B2B26] text-sm focus:outline-none focus:ring-2 focus:ring-[#0F5C4A]/30 focus:border-[#0F5C4A] transition-all">
+          </div>
+        </div>
+
+      </form>
+
+      <!-- NOTE / PRIVACY HINT -->
+      <div class="px-3 text-center">
+        <p class="text-[12px] text-[#5B6B64] leading-normal">
+          जाँच के बाद आप जानकारी को अंतिम रूप से सेव कर पाएँगे।
+        </p>
+      </div>
+
+    </main>
+
+    <!-- FIXED STICKY BOTTOM ACTION AREA (No bottom navigation bar) -->
+    <div class="fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E5DCCB] p-4 flex justify-center">
+      <div class="w-full max-w-[390px]">
+        <a href="{{DATA:SCREEN:SCREEN_19}}" class="w-full h-14 bg-[#0F5C4A] hover:bg-[#0A4235] text-white text-[16px] font-bold rounded-xl shadow-md hover:shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2"><span>जाँचें और आगे बढ़ें</span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+      </div>
+    </div>
+
+  </div>
+
+
+
+
+</body></html>

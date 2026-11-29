@@ -1,0 +1,207 @@
+<!DOCTYPE html><html lang="hi"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<title>जाँचें और सेव करें - आशा साथी</title>
+<!-- Google Fonts: Noto Sans Devanagari & Public Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;family=Public+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              primary: '#0F5C4A',
+              soft: '#DDEEE7',
+              dark: '#1B2B26'
+            },
+            canvas: '#FBF7F0',
+            card: {
+              bg: '#FFFFFF',
+              border: '#E5DCCB'
+            },
+            txt: {
+              primary: '#1B2B26',
+              muted: '#5B6B64'
+            },
+            amberWarn: {
+              bg: '#FDEBD3',
+              text: '#9A4A06',
+              border: '#F6CD9B'
+            }
+          },
+          fontFamily: {
+            devanagari: ['"Noto Sans Devanagari"', 'sans-serif'],
+            sans: ['"Noto Sans Devanagari"', '"Public Sans"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    body {
+      font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FBF7F0;
+      color: #1B2B26;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+    /* Touch target guarantee */
+    .touch-target {
+      min-height: 44px;
+      min-width: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="bg-[#FBF7F0] text-[#1B2B26] min-h-screen flex justify-center selection:bg-[#DDEEE7]" data-gr-ext-installed="" data-new-gr-c-s-check-loaded="14.1351.0">
+<!-- Mobile Viewport Container (390 x 844 px target) -->
+<div class="w-full max-w-[390px] min-h-screen bg-[#FBF7F0] flex flex-col relative shadow-xl overflow-x-hidden">
+<!-- Top Safe Area Spacer -->
+<div class="h-2 w-full"></div>
+<!-- TOP BAR -->
+<header class="sticky top-0 z-30 bg-[#FBF7F0]/95 backdrop-blur-md px-4 py-3 flex items-center gap-3 border-b border-[#E5DCCB]/60">
+<button aria-label="वापस जाएँ" class="touch-target -ml-1.5 p-2 rounded-full hover:bg-[#E5DCCB]/40 active:bg-[#E5DCCB] transition-colors text-[#1B2B26]" type="button">
+<svg class="w-6 h-6" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<line x1="19" x2="5" y1="12" y2="12"></line>
+<polyline points="12 19 5 12 12 5"></polyline>
+</svg>
+</button>
+<h1 class="text-[22px] font-bold text-[#1B2B26] tracking-tight leading-snug">
+        जाँचें और सेव करें
+      </h1>
+</header>
+<!-- SCROLLABLE CONTENT AREA -->
+<main class="flex-1 px-4 pt-3.5 pb-44 space-y-4 overflow-y-auto">
+<!-- PATIENT CARD -->
+<section class="bg-white rounded-2xl p-4 border border-[#E5DCCB] shadow-[0_2px_8px_rgba(27,43,38,0.04)]">
+<div class="flex items-start justify-between gap-2">
+<div>
+<div class="flex items-center gap-2.5 flex-wrap">
+<h2 class="text-[22px] font-bold text-[#1B2B26] leading-tight">सुनीता देवी</h2>
+<!-- Green status chip -->
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-semibold bg-[#DDEEE7] text-[#0F5C4A] border border-[#0F5C4A]/20">
+                गर्भवती
+              </span>
+</div>
+<p class="text-xs text-[#5B6B64] mt-1 font-medium">वार्ड संख्या: ०४ · आशा आईडी: 8492</p>
+</div>
+<!-- Replay Audio Button (Speaker Icon) -->
+<button class="touch-target px-3 py-1.5 rounded-xl border border-[#0F5C4A] text-[#0F5C4A] hover:bg-[#DDEEE7]/60 active:bg-[#DDEEE7] font-semibold text-sm flex items-center gap-1.5 shrink-0 transition-colors shadow-sm" type="button">
+<svg class="w-4 h-4" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+<path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+<path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+</svg>
+<span>फिर से सुनें</span>
+</button>
+</div>
+</section>
+<!-- REVIEW CARD (White card containing exactly 5 field rows) -->
+<section class="bg-white rounded-2xl border border-[#E5DCCB] overflow-hidden shadow-[0_2px_8px_rgba(27,43,38,0.04)]">
+<!-- Row 1: गर्भावस्था (Default background) -->
+<div class="px-4 py-3.5 flex items-center justify-between gap-3 border-b border-[#E5DCCB]">
+<div class="flex-1 pr-2">
+<span class="block text-xs font-semibold text-[#5B6B64] tracking-wide mb-0.5">गर्भावस्था</span>
+<span class="block text-[19px] font-semibold text-[#1B2B26] leading-snug">7 महीने</span>
+</div>
+<button class="touch-target px-3.5 py-1.5 rounded-lg border border-[#0F5C4A] text-[#0F5C4A] font-semibold text-sm hover:bg-[#DDEEE7]/50 active:bg-[#DDEEE7] transition-colors" type="button">
+            बदलें
+          </button>
+</div>
+<!-- Row 2: बीपी (Default background) -->
+<div class="px-4 py-3.5 flex items-center justify-between gap-3 border-b border-[#E5DCCB]">
+<div class="flex-1 pr-2">
+<span class="block text-xs font-semibold text-[#5B6B64] tracking-wide mb-0.5">बीपी</span>
+<span class="block text-[19px] font-semibold text-[#1B2B26] leading-snug">सामान्य</span>
+</div>
+<button class="touch-target px-3.5 py-1.5 rounded-lg border border-[#0F5C4A] text-[#0F5C4A] font-semibold text-sm hover:bg-[#DDEEE7]/50 active:bg-[#DDEEE7] transition-colors" type="button">
+            बदलें
+          </button>
+</div>
+<!-- Row 3: वज़न (Amber tint: flags missing data) -->
+<div class="px-4 py-3.5 flex items-center justify-between gap-3 bg-[#FDEBD3] border-b border-[#F6CD9B]/80">
+<div class="flex-1 pr-2">
+<div class="flex items-center gap-1.5 mb-0.5">
+<span class="text-xs font-bold text-[#9A4A06] tracking-wide">वज़न</span>
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-[#9A4A06]"></span>
+<span class="text-[11px] font-medium text-[#9A4A06]">छूटा हुआ</span>
+</div>
+<span class="block text-[19px] font-bold text-[#9A4A06] leading-snug">बताया नहीं गया</span>
+</div>
+<button class="touch-target px-4 py-1.5 rounded-lg bg-[#9A4A06] text-white font-bold text-sm hover:bg-[#7D3B03] active:scale-[0.98] transition-all shadow-sm" type="button">
+            जोड़ें
+          </button>
+</div>
+<!-- Row 4: दवा (Default background) -->
+<div class="px-4 py-3.5 flex items-center justify-between gap-3 border-b border-[#E5DCCB]">
+<div class="flex-1 pr-2">
+<span class="block text-xs font-semibold text-[#5B6B64] tracking-wide mb-0.5">दवा</span>
+<span class="block text-[19px] font-semibold text-[#1B2B26] leading-snug">आयरन</span>
+</div>
+<button class="touch-target px-3.5 py-1.5 rounded-lg border border-[#0F5C4A] text-[#0F5C4A] font-semibold text-sm hover:bg-[#DDEEE7]/50 active:bg-[#DDEEE7] transition-colors" type="button">
+            बदलें
+          </button>
+</div>
+<!-- Row 5: अगली मुलाकात (Soft green tint: confirmed / scheduled) -->
+<div class="px-4 py-3.5 flex items-center justify-between gap-3 bg-[#DDEEE7]/60">
+<div class="flex-1 pr-2">
+<div class="flex items-center gap-1.5 mb-0.5">
+<span class="text-xs font-bold text-[#0F5C4A] tracking-wide">अगली मुलाकात</span>
+<svg class="inline" fill="none" height="13" stroke="#0F5C4A" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg">
+<polyline points="20 6 9 17 4 12"></polyline>
+</svg>
+</div>
+<span class="block text-[19px] font-bold text-[#0F5C4A] leading-snug">कल · 30 नवंबर 2026</span>
+</div>
+<button class="touch-target px-3.5 py-1.5 rounded-lg border border-[#0F5C4A] text-[#0F5C4A] font-semibold text-sm hover:bg-[#DDEEE7] active:bg-[#C8E4D8] transition-colors" type="button">
+            बदलें
+          </button>
+</div>
+</section>
+<!-- AUDIO TRANSCRIPT NOTE -->
+<section class="rounded-xl border border-dashed border-[#5B6B64]/50 bg-white/70 p-3.5">
+<div class="flex items-start gap-2">
+<svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" height="18" stroke="#5B6B64" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+<path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+<line x1="12" x2="12" y1="19" y2="23"></line>
+<line x1="8" x2="16" y1="23" y2="23"></line>
+</svg>
+<p class="text-xs text-[#5B6B64] font-medium leading-relaxed">
+<span class="font-bold text-[#1B2B26]/80">सुना गया पाठ:</span> सुनीता देवी गर्भवती सात महीने बीपी सामान्य आयरन गोली दी अगली मुलाकात कल
+          </p>
+</div>
+</section>
+<!-- FIELD HELP TIP -->
+<div class="flex items-center justify-center gap-1.5 text-xs text-[#5B6B64] pt-1">
+<svg fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+<circle cx="12" cy="12" r="10"></circle>
+<line x1="12" x2="12" y1="16" y2="12"></line>
+<line x1="12" x2="12.01" y1="8" y2="8"></line>
+</svg>
+<span>कृपया सभी जानकारी की पुष्टि करके ही सेव करें</span>
+</div>
+</main>
+<!-- FIXED BOTTOM AREA (Sticky, does not scroll) -->
+<footer class="fixed bottom-0 left-0 right-0 max-w-[390px] mx-auto bg-gradient-to-t from-[#FBF7F0] via-[#FBF7F0] to-[#FBF7F0]/90 backdrop-blur-md px-4 pt-3 pb-6 border-t border-[#E5DCCB]/80 z-40 space-y-2">
+<!-- Full-width Primary Button (Height 56px, Green) -->
+<button class="w-full h-14 bg-[#0F5C4A] text-white rounded-xl font-bold text-[18px] flex items-center justify-center gap-2 hover:bg-[#0c4b3c] active:scale-[0.98] transition-all shadow-[0_4px_14px_rgba(15,92,74,0.3)]" type="button">
+<svg fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" width="22" xmlns="http://www.w3.org/2000/svg">
+<polyline points="20 6 9 17 4 12"></polyline>
+</svg>
+<span>हाँ, सेव करें</span>
+</button>
+<!-- Plain Text Button (No background/border, min 44px touch height) -->
+<button class="w-full touch-target text-center font-semibold text-[15px] text-[#5B6B64] hover:text-[#1B2B26] active:bg-[#E5DCCB]/30 rounded-lg transition-colors" type="button">
+        रद्द करें / नया भ्रमण
+      </button>
+</footer>
+<div aria-hidden="true" class="fixed inset-0 bg-[#1B2B26]/40 backdrop-blur-[1px] z-40 max-w-[390px] mx-auto"></div><div class="fixed bottom-0 left-0 right-0 max-w-[390px] mx-auto z-50 bg-[#FFFFFF] rounded-t-[24px] p-5 shadow-2xl transition-transform"><div class="w-12 h-1 bg-[#E5DCCB] rounded-full mx-auto mb-4"></div><div class="flex items-center justify-between pb-3.5"><h3 class="text-[20px] font-bold text-[#1B2B26] leading-tight">वज़न बदलें</h3><a href="{{DATA:SCREEN:SCREEN_19}}" aria-label="बंद करें" class="touch-target rounded-full hover:bg-[#E5DCCB]/40 active:bg-[#E5DCCB] text-[#5B6B64] hover:text-[#1B2B26] transition-colors"><svg fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="22" xmlns="http://www.w3.org/2000/svg"><line x1="18" x2="6" y1="6" y2="18"></line><line x1="6" x2="18" y1="6" y2="18"></line></svg></a></div><div class="space-y-3.5"><div class="border-2 border-[#9A4A06] bg-[#FDEBD3]/40 rounded-xl p-3 flex items-center justify-between"><span class="text-[#1B2B26] text-[18px] font-semibold">300 किलो</span><a href="{{DATA:SCREEN:SCREEN_21}}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#DDEEE7] text-[#0F5C4A] text-xs font-semibold hover:bg-[#C8E4D8] active:scale-[0.98] transition-all shadow-sm"><svg fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="23"></line><line x1="8" x2="16" y1="23" y2="23"></line></svg><span>बोलकर सुधारें</span></a></div><div class="bg-[#FDEBD3] border border-[#9A4A06]/40 rounded-xl p-3"><div class="flex items-start gap-2.5"><svg class="shrink-0 mt-0.5" fill="none" height="20" stroke="#9A4A06" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" x2="12" y1="9" y2="13"></line><line x1="12" x2="12.01" y1="17" y2="17"></line></svg><div><p class="text-[15px] font-semibold text-[#9A4A06] leading-snug">कृपया वज़न फिर से जाँचें — सही सीमा 0.5 से 120 किलो है।</p><p class="text-[13px] text-[#5B6B64] mt-1 leading-normal">यह केवल डेटा-एंट्री की जाँच है, चिकित्सीय सलाह नहीं।</p></div></div></div><p class="text-[13px] text-[#5B6B64] italic flex items-center gap-1.5 pt-0.5"><svg class="shrink-0" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="23"></line><line x1="8" x2="16" y1="23" y2="23"></line></svg><span>बोलें: “नहीं, वज़न 52 किलो”</span></p><div class="flex items-center gap-3 pt-2"><a href="{{DATA:SCREEN:SCREEN_19}}" class="h-[52px] px-5 rounded-xl border border-[#E5DCCB] text-[#5B6B64] bg-white hover:bg-[#FBF7F0] font-bold text-sm transition-colors flex items-center justify-center">रद्द करें</a><a href="{{DATA:SCREEN:SCREEN_19}}" class="h-[52px] flex-1 rounded-xl bg-[#0F5C4A] text-white font-bold text-sm hover:bg-[#0c4b3c] active:scale-[0.98] transition-all shadow-sm flex items-center justify-center">सही मान सेव करें</a></div></div></div></div>
+
+
+<grammarly-desktop-integration data-grammarly-shadow-root="true" style="visibility: visible !important;"></grammarly-desktop-integration></body></html>
