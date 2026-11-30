@@ -97,3 +97,6 @@ button:hover, .button:hover { filter: brightness(.96); }
 #patient-status:empty, #reminder-status:empty, #language-status:empty { display: none; }
 .metrics { display: grid; grid-template-columns: 1fr auto; gap: .45rem .7rem; margin: .55rem 0 0; }
 .metrics dd { color: var(--green); margin: 0; font-weight: 700; text-align: end; }
+.sync-choice { display: flex; align-items: center; gap: .65rem; width: 100%; min-height: 48px; font-weight: 600; }
+.sync-choice input { width: 1.25rem; height: 1.25rem; accent-color: var(--green); }
+#care-status:empty { display: none; }

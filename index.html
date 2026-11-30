@@ -84,6 +84,7 @@
         <h1 id="more-title">और विकल्प</h1>
         <div class="menu-grid">
           <a class="panel utility-link" href="#patients">मरीज़ और परिवार<span>खोजें, नया प्रोफ़ाइल बनाएँ और पुराने भ्रमण देखें</span></a>
+          <a class="panel utility-link" href="#care">देखभाल और प्रोत्साहन<span>फ़ॉलो-अप, टीकाकरण और भुगतान के काम देखें</span></a>
           <a class="panel utility-link" href="#reminders">फ़ॉलो-अप और रिमाइंडर<span>तय तारीखें देखें और बदलें</span></a>
           <a class="panel utility-link" href="#account">खाता और डेटा<span>डिवाइस, सुरक्षा और बैकअप</span></a>
           <a class="panel utility-link" href="#sync">ऑफ़लाइन और सिंक<span>कनेक्शन और इस फ़ोन पर सेव रिकॉर्ड</span></a>
@@ -118,6 +119,24 @@
         <div class="panel"><h2>फ़ोन नोटिफ़िकेशन</h2><p>अगले चरण में तय तारीख पर रिमाइंडर भेजे जा सकेंगे। अभी तारीखें ऐप में दिखती हैं।</p></div>
       </section>
 
+      <section id="care" class="screen" aria-labelledby="care-title">
+        <h1 id="care-title">देखभाल और प्रोत्साहन</h1>
+        <p>केवल काल्पनिक जानकारी भरें। तारीख अपने तय कार्यक्रम से लें। ऐप चिकित्सा कार्यक्रम तय नहीं करता।</p>
+        <form id="care-form" class="panel fields">
+          <label class="field">काम का प्रकार<select name="kind" required>
+            <option value="pregnancy">गर्भावस्था</option><option value="newborn">नवजात का घर भ्रमण</option><option value="immunization">टीकाकरण</option><option value="tb">टीबी फ़ॉलो-अप</option><option value="incentive">प्रोत्साहन भुगतान</option>
+          </select></label>
+          <label class="field">मरीज़ का प्रोफ़ाइल (वैकल्पिक)<select name="patient" id="care-patient"></select></label>
+          <label class="field">काम का नाम<input name="name" maxlength="80" required></label>
+          <label class="field" id="care-date-label">तय तारीख<input name="date" type="date" required></label>
+          <label class="field" id="incentive-field" hidden>अपेक्षित रकम (₹)<input name="amount" type="number" min="0.01" step="0.01" max="100000"></label>
+          <button type="submit">काम सेव करें</button>
+        </form>
+        <p id="care-status" role="status"></p>
+        <p id="incentive-total" class="panel"></p>
+        <ul id="care-list" class="record-list saved-list"></ul>
+      </section>
+
       <section id="account" class="screen" aria-labelledby="account-title">
         <h1 id="account-title">खाता और डेटा</h1>
         <div class="panel"><h2>इस डिवाइस पर डेमो</h2><p id="account-status" role="status">केवल काल्पनिक जानकारी दर्ज करें। इस साइट पर रिकॉर्ड ब्राउज़र में रहते हैं।</p>
@@ -137,6 +156,7 @@
         <div class="panel"><h2>कनेक्शन</h2><p id="connection-status" role="status"></p></div>
         <div class="panel"><h2>इस फ़ोन के रिकॉर्ड</h2><p id="device-record-count"></p><p id="sync-server-status" role="status">इस पेज पर सर्वर सिंक उपलब्ध नहीं है।</p>
           <div id="sync-actions" class="actions" hidden>
+            <label class="sync-choice"><input id="sync-automatic" type="checkbox"> इस डेमो खाते पर अपने आप सिंक करें</label>
             <button id="sync-upload" type="button">लोकल सर्वर पर सेव करें</button>
             <button id="sync-download" type="button" class="secondary">सर्वर की कॉपी लें</button>
           </div>
@@ -153,6 +173,7 @@
       <section id="reporting" class="screen" aria-labelledby="reporting-title">
         <h1 id="reporting-title">रिपोर्टिंग</h1>
         <div class="panel"><h2>इस डिवाइस का सारांश</h2><dl id="report-metrics" class="metrics"></dl></div>
+        <div class="panel"><h2>भ्रमण CSV</h2><p>फ़ाइल में प्रोफ़ाइल आईडी और भ्रमण फ़ील्ड हैं। नाम, पते और बोले गए नोट शामिल नहीं हैं। यह डेमो फ़ॉर्मेट है।</p><button id="export-visits" type="button" class="secondary">भ्रमण CSV डाउनलोड करें</button></div>
         <div class="panel"><h2>स्वास्थ्य प्रणाली से जुड़ाव</h2><p>इस डेमो में सरकारी सिस्टम को कोई रिकॉर्ड नहीं भेजा जाता। जोड़ने के लिए विभाग की अनुमति और रिपोर्ट फ़ॉर्मेट तय होना बाकी है।</p></div>
       </section>
 

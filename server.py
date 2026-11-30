@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 DATABASE = Path(os.environ.get('ASHA_DATABASE', Path.home() / '.asha-saathi' / 'demo.sqlite3'))
-STATIC = {'/', '/index.html', '/style.css', '/app.mjs', '/visits.mjs', '/workspace.mjs', '/sync.mjs', '/sw.js', '/manifest.webmanifest', '/icons/asha-192.png', '/icons/asha-512.png'}
+STATIC = {'/', '/index.html', '/style.css', '/app.mjs', '/visits.mjs', '/workspace.mjs', '/sync.mjs', '/care.mjs', '/sw.js', '/manifest.webmanifest', '/icons/asha-192.png', '/icons/asha-512.png'}
 COOKIE = 'asha_demo_session'
 SESSION_SECONDS = 8 * 60 * 60
 MAX_BODY = 2 * 1024 * 1024
@@ -67,13 +67,18 @@ def create_worker(username, password):
 
 
 def valid_workspace(data):
-    if not isinstance(data, dict) or set(data) != {'patients', 'records'}:
+    if not isinstance(data, dict) or set(data) not in ({'patients', 'records'}, {'patients', 'records', 'tasks'}):
         return False
     for collection in data.values():
         if not isinstance(collection, list) or len(collection) > 10000:
             return False
         if any(not isinstance(row, dict) or not isinstance(row.get('name'), str) or not row['name'].strip() or len(row['name']) > 80 for row in collection):
             return False
+    if not all(isinstance(task.get('id'), str) and task['id'] and task.get('kind') in ('pregnancy', 'newborn', 'immunization', 'tb', 'incentive') and
+               isinstance(task.get('date'), str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', task['date']) and
+               type(task.get('amountPaise')) is int and 0 <= task['amountPaise'] <= 10_000_000 and isinstance(task.get('done'), bool)
+               for task in data.get('tasks', [])):
+        return False
     return all(isinstance(patient.get('id'), str) and patient['id'] for patient in data['patients']) and all(
         isinstance(record.get('date'), str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', record['date']) for record in data['records']
     )
@@ -162,11 +167,13 @@ class Handler(SimpleHTTPRequestHandler):
         revision, content = data.get('revision'), data.get('workspace')
         if type(revision) is not int or not 0 <= revision < 2**31 or not valid_workspace(content):
             raise ValueError('Invalid workspace or revision.')
-        payload = json.dumps(content, allow_nan=False, separators=(',', ':'))
+        payload = json.dumps(content, allow_nan=False, sort_keys=True, separators=(',', ':'))
         with database() as db:
             db.execute('BEGIN IMMEDIATE')
-            current = db.execute('SELECT revision FROM workspaces WHERE username = ?', (username,)).fetchone()
+            current = db.execute('SELECT revision, payload FROM workspaces WHERE username = ?', (username,)).fetchone()
             if revision != (current[0] if current else 0):
+                if current and revision + 1 == current[0] and content == json.loads(current[1]):
+                    return self.respond(HTTPStatus.OK, {'revision': current[0]})
                 return self.respond(HTTPStatus.CONFLICT, {'error': 'revision_conflict'})
             db.execute('''INSERT INTO workspaces VALUES (?, ?, ?)
                 ON CONFLICT(username) DO UPDATE SET revision = excluded.revision, payload = excluded.payload''', (username, revision + 1, payload))

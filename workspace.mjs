@@ -4,7 +4,7 @@ const patientKey = 'asha-saathi-patients-v1';
 const formatDate = new Intl.DateTimeFormat('hi-IN', { dateStyle: 'medium' });
 const displayDate = date => formatDate.format(new Date(`${date}T12:00:00`));
 
-export function mountWorkspace({ getRecords, saveRecords, announce }) {
+export function mountWorkspace({ getRecords, saveRecords, announce, patientsChanged }) {
   const $ = id => document.getElementById(id);
   let patients = [];
   let selectedHistory;
@@ -171,6 +171,7 @@ export function mountWorkspace({ getRecords, saveRecords, announce }) {
     $('patient-status').textContent = 'मरीज़ की प्रोफ़ाइल सेव हो गई।';
     renderPatients();
     updateDraft(linkedDraft);
+    patientsChanged();
   });
   $('test-hindi').addEventListener('click', () => announce());
   window.addEventListener('online', updateConnection);

@@ -1,6 +1,7 @@
 import { categoryOf, dateKey, dueThisWeek, invalidMeasurement, normalize, parseVisit, patientName, treatments, visitDate, visitMeasurements } from './visits.mjs';
 import { mountWorkspace } from './workspace.mjs';
 import { mountSync } from './sync.mjs';
+import { mountCare } from './care.mjs';
 
 const $ = id => document.getElementById(id);
 const storageKey = 'asha-saathi-visits-v1';
@@ -28,6 +29,8 @@ let replacement;
 let allowDuplicate = false;
 let unreadable = [];
 let workspace;
+let care;
+let sync;
 const speech = window.speechSynthesis;
 let hindiVoice;
 function loadVoice() {
@@ -70,7 +73,7 @@ function fillList(id, lines) {
   }));
 }
 
-function persist(updated) {
+function persist(updated, notify = true) {
   try {
     localStorage.setItem(storageKey, JSON.stringify([...updated, ...unreadable]));
   } catch {
@@ -78,6 +81,7 @@ function persist(updated) {
     return false;
   }
   records = updated;
+  if (notify) sync?.changed();
   return true;
 }
 
@@ -326,9 +330,11 @@ $('cancel').addEventListener('click', () => {
   showDraft();
 });
 $('clear-records').addEventListener('click', () => {
-  if (!window.confirm('इस फ़ोन पर सेव किए गए सभी भ्रमण मिटाएँ?')) return;
+  if (!window.confirm('इस ब्राउज़र के भ्रमण, प्रोफ़ाइल और काम मिटाएँ? सर्वर की कॉपी बनी रहेगी और अपने आप सिंक बंद होगा।')) return;
   try {
+    sync?.pauseForDeviceClear();
     workspace?.clearPatients();
+    care?.replace([]);
     localStorage.removeItem(storageKey);
   } catch {
     say('रिकॉर्ड मिट नहीं सके। फिर कोशिश करें।');
@@ -336,6 +342,7 @@ $('clear-records').addEventListener('click', () => {
   }
   records = [];
   unreadable = [];
+  care?.render();
   resetDraft();
   $('transcript').textContent = '';
   $('input').value = '';
@@ -397,6 +404,10 @@ function updateNavigation() {
 if (window.location) {
   workspace = mountWorkspace({
     getRecords: () => records,
+    patientsChanged() {
+      care?.render();
+      sync?.changed();
+    },
     saveRecords(updated) {
       if (!persist(updated)) return false;
       showDue();
@@ -408,15 +419,23 @@ if (window.location) {
       $('language-status').textContent = hindiVoice ? sample : `${sample} अगर आवाज़ न आए तो फ़ोन की हिंदी आवाज़ सेटिंग जाँचें।`;
     },
   });
-  mountSync({
-    getWorkspace: () => ({ patients: workspace.patients(), records }),
+  care = mountCare({ patients: workspace.patients, records: () => records, changed: () => sync?.changed() });
+  care.render();
+  sync = mountSync({
+    getWorkspace: () => ({ patients: workspace.patients(), records, tasks: care.tasks() }),
     replaceWorkspace(result) {
-      const previous = workspace.patients();
-      workspace.replacePatients(result.patients);
-      if (!persist(result.records)) {
-        workspace.replacePatients(previous);
-        throw new Error('local_write_failed');
+      const previousPatients = workspace.patients();
+      const previousTasks = care.tasks();
+      try {
+        workspace.replacePatients(result.patients);
+        care.replace(result.tasks);
+        if (!persist(result.records, false)) throw new Error('local_write_failed');
+      } catch (error) {
+        workspace.replacePatients(previousPatients);
+        care.replace(previousTasks);
+        throw error;
       }
+      care.render();
       showDue();
     },
     hasDraft: () => Boolean(draft),

@@ -48,10 +48,12 @@ class LocalWorkspaceTest(unittest.TestCase):
         for connection, name in ((worker_a, 'worker-a'), (worker_b, 'worker-b')):
             self.assertEqual(self.request(connection, '/api/session', 'POST', {'username': name, 'password': 'fictional-test-passphrase'}), (200, {'worker': name}))
 
-        payload = {'revision': 0, 'workspace': {'patients': [{'id': 'test-patient', 'name': 'Fictional patient'}], 'records': [{'name': 'Fictional patient', 'date': '2030-12-01'}]}}
+        payload = {'revision': 0, 'workspace': {'patients': [{'id': 'test-patient', 'name': 'Fictional patient'}], 'records': [{'name': 'Fictional patient', 'date': '2030-12-01'}], 'tasks': [{'id': 'test-task', 'kind': 'incentive', 'name': 'Fictional claim', 'date': '2030-12-01', 'amountPaise': 15000, 'done': False}]}}
         self.assertEqual(self.request(worker_a, '/api/workspace', 'PUT', payload, {'Origin': 'https://elsewhere.example'})[0], 403)
         self.assertEqual(self.request(worker_a, '/api/workspace', 'PUT', payload), (200, {'revision': 1}))
-        self.assertEqual(self.request(worker_a, '/api/workspace', 'PUT', payload)[0], 409)
+        self.assertEqual(self.request(worker_a, '/api/workspace', 'PUT', payload), (200, {'revision': 1}))
+        different = {'revision': 0, 'workspace': {'patients': [], 'records': [], 'tasks': []}}
+        self.assertEqual(self.request(worker_a, '/api/workspace', 'PUT', different)[0], 409)
         self.assertEqual(self.request(worker_a, '/api/workspace')[1], {'revision': 1, 'workspace': payload['workspace']})
         self.assertEqual(self.request(worker_b, '/api/workspace')[1], {'revision': 0, 'workspace': {'patients': [], 'records': []}})
         self.assertEqual(self.request(worker_a, '/api/session', 'DELETE')[0], 200)
