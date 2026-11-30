@@ -43,31 +43,90 @@
       </section>
 
       <section id="record" class="screen" aria-labelledby="entry">
-        <h1 id="entry">आज कौन सा भ्रमण दर्ज करना है?</h1>
-        <div class="panel example"><h2><svg class="icon" aria-hidden="true"><use href="#icon-sound"/></svg> ऐसे बोलें</h2><p>“सुनीता देवी, गर्भवती, सात महीने, बीपी सामान्य, अगली मुलाकात कल।”</p></div>
-        <div class="capture">
-          <div class="mic-rings"><button id="mic" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-mic"/></svg><span id="mic-label">बोलें</span></button></div>
-          <p id="status" role="status" tabindex="-1">माइक दबाकर भ्रमण की जानकारी बोलें।</p>
-        </div>
+        <h1 id="entry">भ्रमण दर्ज करें</h1>
+        <p id="status" role="status" tabindex="-1"></p>
         <p id="voice-note" class="notice" hidden>हिंदी आवाज़ उपलब्ध नहीं दिख रही। आवाज़ न आए तो जानकारी स्क्रीन पर पढ़ें।</p>
-        <p id="transcript" class="panel transcript"></p>
-        <details id="manual-entry" class="manual-entry">
-          <summary><svg class="icon" aria-hidden="true"><use href="#icon-edit"/></svg> लिखकर जारी रखें</summary>
-          <form id="typed" class="panel"><label for="input">भ्रमण, जवाब या सवाल</label><textarea id="input" rows="3" required></textarea><button type="submit">आगे बढ़ें</button></form>
-        </details>
+        <form id="visit-form" novalidate>
+          <p id="visit-hint">हर बॉक्स के पास माइक दबाएँ और सिर्फ़ वही बोलें।</p>
+          <div class="visit-field">
+            <label for="visit-name">1. मरीज़ का नाम</label>
+            <div class="visit-row"><input id="visit-name" maxlength="80" required autocomplete="off"><button class="field-mic" type="button" data-listen="name" aria-label="नाम बोलें"><svg class="icon" aria-hidden="true"><use href="#icon-mic"/></svg></button></div>
+            <p class="visit-error" id="visit-error-name" hidden></p>
+          </div>
+          <fieldset class="visit-field" id="visit-pregnant">
+            <legend>2. क्या गर्भवती हैं?</legend>
+            <div class="visit-row">
+              <button class="visit-chip" type="button" data-choice="pregnant" data-value="yes" aria-pressed="false">हाँ</button>
+              <button class="visit-chip" type="button" data-choice="pregnant" data-value="no" aria-pressed="false">नहीं</button>
+              <button class="field-mic" type="button" data-listen="pregnant" aria-label="गर्भावस्था के लिए हाँ या नहीं बोलें"><svg class="icon" aria-hidden="true"><use href="#icon-mic"/></svg></button>
+            </div>
+            <p class="visit-error" id="visit-error-pregnant" hidden></p>
+          </fieldset>
+          <div class="visit-field" id="visit-month-field" hidden>
+            <label for="visit-month">3. कितने महीने?</label>
+            <div class="visit-row"><input id="visit-month" inputmode="numeric" maxlength="24" autocomplete="off"><button class="field-mic" type="button" data-listen="month" aria-label="महीना बोलें"><svg class="icon" aria-hidden="true"><use href="#icon-mic"/></svg></button></div>
+            <p class="visit-error" id="visit-error-month" hidden></p>
+          </div>
+          <fieldset class="visit-field" id="visit-bp">
+            <legend>4. बीपी कैसा है?</legend>
+            <div class="visit-row">
+              <button class="visit-chip" type="button" data-choice="bp" data-value="सामान्य" aria-pressed="false">सामान्य</button>
+              <button class="visit-chip" type="button" data-choice="bp" data-value="हाई" aria-pressed="false">ज़्यादा</button>
+              <button class="visit-chip" type="button" data-choice="bp" data-value="लो" aria-pressed="false">कम</button>
+            </div>
+            <p class="visit-error" id="visit-error-bp" hidden></p>
+          </fieldset>
+          <fieldset class="visit-field" id="visit-iron">
+            <legend>5. आयरन गोली दी?</legend>
+            <div class="visit-row">
+              <button class="visit-chip" type="button" data-choice="iron" data-value="yes" aria-pressed="false">हाँ</button>
+              <button class="visit-chip" type="button" data-choice="iron" data-value="no" aria-pressed="false">नहीं</button>
+              <button class="field-mic" type="button" data-listen="iron" aria-label="आयरन गोली के लिए हाँ या नहीं बोलें"><svg class="icon" aria-hidden="true"><use href="#icon-mic"/></svg></button>
+            </div>
+            <p class="visit-error" id="visit-error-iron" hidden></p>
+          </fieldset>
+          <div class="visit-field">
+            <label for="visit-date">6. अगली मुलाकात कब?</label>
+            <div class="visit-row"><input id="visit-date" placeholder="जैसे: कल, 15 तारीख" maxlength="64" required autocomplete="off"><button class="field-mic" type="button" data-listen="date" aria-label="तारीख बोलें"><svg class="icon" aria-hidden="true"><use href="#icon-mic"/></svg></button></div>
+            <p class="visit-error" id="visit-error-date" hidden></p>
+          </div>
+          <details id="visit-typed-choices" class="visit-typed-choices">
+            <summary>या बॉक्स में लिखकर भरें</summary>
+            <label for="visit-text-pregnant">क्या गर्भवती हैं?</label><input id="visit-text-pregnant" placeholder="हाँ या नहीं" maxlength="24" autocomplete="off">
+            <label for="visit-text-bp">बीपी कैसा है?</label><input id="visit-text-bp" placeholder="सामान्य, ज़्यादा, कम" maxlength="40" autocomplete="off">
+            <label for="visit-text-iron">आयरन गोली दी?</label><input id="visit-text-iron" placeholder="हाँ या नहीं" maxlength="24" autocomplete="off">
+          </details>
+          <button id="review-visit" class="visit-submit" type="submit">जाँचें और सेव करें</button>
+        </form>
         <div id="review" class="panel review" hidden>
-          <h2>जाँचें और सेव करें</h2>
+          <h2 id="review-title" tabindex="-1">जाँचें और सेव करें</h2>
           <div id="draft" hidden></div>
           <div id="patient-link" class="field" hidden><label for="visit-patient">परिवार के रिकॉर्ड से जोड़ें</label><select id="visit-patient"></select></div>
           <div id="confirm" class="actions" hidden><button id="save" type="button">हाँ, सेव करें</button><button id="cancel" type="button" class="secondary">सुधारें</button></div>
           <div id="decision" class="actions notice" hidden><button id="accept-decision" type="button"></button><button id="reject-decision" class="secondary" type="button"></button></div>
+          <button id="mic" type="button" class="secondary" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-mic"/></svg><span id="mic-label">बोलें</span></button>
+          <p id="transcript" class="transcript"></p>
+          <details class="manual-entry" id="review-typed"><summary>लिखकर जारी रखें</summary>
+            <form id="typed" class="panel"><label for="input">जवाब या सुधार</label><textarea id="input" rows="2" required></textarea><button type="submit">आगे बढ़ें</button></form>
+          </details>
           <button id="discard" class="secondary" type="button" hidden>रद्द करें / नया भ्रमण</button>
         </div>
+        <dialog id="field-listening" aria-labelledby="listening-title" aria-describedby="listening-field">
+          <p id="listening-field" class="listening-field"></p>
+          <h2 id="listening-title"></h2>
+          <div class="listening-rings" aria-hidden="true"><span><svg class="icon"><use href="#icon-mic"/></svg></span></div>
+          <p id="listening-status" role="status">सुन रहा हूँ…</p>
+          <p id="listening-transcript"></p>
+          <div class="visit-row"><button id="listen-again" class="visit-chip" type="button">फिर से बोलें</button><button id="listen-accept" class="visit-chip" type="button" aria-pressed="true" disabled>ठीक है</button></div>
+          <button id="listen-type" class="listen-type" type="button">या बॉक्स में लिखकर भरें</button>
+        </dialog>
       </section>
 
       <section id="visits" class="screen" aria-labelledby="visits-title">
         <div class="section-heading"><h1 id="visits-title" tabindex="-1">मुलाकातें</h1><button id="due" type="button" class="secondary"><svg class="icon" aria-hidden="true"><use href="#icon-sound"/></svg> सूची सुनें</button></div>
         <p>पूछें “इस हफ़्ते किसकी मुलाकात है?”</p>
+        <button id="query-mic" class="secondary" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-mic"/></svg><span id="query-mic-label">पूछें</span></button>
+        <p id="query-status" role="status"></p>
         <section class="panel visits-group" aria-labelledby="due-title"><h2 id="due-title">इस हफ़्ते की मुलाकातें</h2><ul id="list" class="record-list" aria-live="polite"></ul></section>
         <section class="panel visits-group overdue" aria-labelledby="overdue-title"><h2 id="overdue-title">छूटी हुई मुलाकातें</h2><ul id="overdue" class="record-list"></ul></section>
         <a class="panel utility-link" href="#reminders">फ़ॉलो-अप और रिमाइंडर</a>

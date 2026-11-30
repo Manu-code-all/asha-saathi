@@ -5,9 +5,9 @@
 | Time | What to show and say |
 | --- | --- |
 | 0:00–0:15 | “Asha Saathi is a Hindi voice-first visit register for ASHA workers, starting in Bihar. When a date is missed during paper-to-digital re-entry, a household can disappear from the follow-up list.” |
-| 0:15–1:25 | On Home, tap **बोलकर दर्ज करें**, then tap the round mic. Say “सुनीता देवी, सात महीने की गर्भवती, बीपी सामान्य, आयरन गोली दी, अगली मुलाकात आज।” Show the transcript and let the read-back finish. Tap the mic, say “हाँ,” and show the saved status. |
-| 1:25–1:50 | On the visit screen, tap the mic and ask “इस हफ़्ते किसकी मुलाकात है?” The app opens Follow-ups and reads the list. Show Sunita in the list. |
-| 1:50–2:25 | Return to **भ्रमण दर्ज** and say “रीना देवी, नवजात, वजन पाँच सौ किलो, अगली मुलाकात पंद्रह दिन बाद।” The app asks for the weight again. Tap the mic and say “तीन किलो।” Show the corrected draft. |
+| 0:15–1:25 | Tap **बोलकर दर्ज करें**. Tap the name mic, say “सुनीता देवी,” and tap **ठीक है**. Choose **हाँ** for pregnancy, type “७,” choose **सामान्य** for BP and **हाँ** for iron, and say “आज” into the date mic. Accept it, tap **जाँचें और सेव करें**, and let the read-back finish. Tap **हाँ, सेव करें**. |
+| 1:25–1:50 | Open **मुलाकातें**. Tap **पूछें** and ask “इस हफ़्ते किसकी मुलाकात है?” Show Sunita in the list while it reads the answer. |
+| 1:50–2:25 | Return to **भ्रमण दर्ज**, choose **हाँ** for pregnancy, then speak “पंद्रह” into the month mic. Show the range message. Tap **फिर से बोलें**, say “सात,” and tap **ठीक है**. Only the month field fills. |
 | 2:25–2:45 | “This is a working Hindi mobile web prototype. The public demo stores fictional visits in the browser. Our proposed pilot would run for eight weeks with 50 ASHA workers in two Bihar districts. Maithili and Magahi come after testing with speakers.” |
 
 ## YouTube upload

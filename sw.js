@@ -1,5 +1,5 @@
-const cacheName = 'asha-saathi-shell-v4';
-const files = ['./', './index.html', './style.css', './app.mjs', './visits.mjs', './workspace.mjs', './sync.mjs', './care.mjs', './schedule.mjs', './manifest.webmanifest', './icons/asha-192.png', './icons/asha-512.png', './assets/greeting.webp'];
+const cacheName = 'asha-saathi-shell-v5';
+const files = ['./', './index.html', './style.css', './app.mjs', './visits.mjs', './record-form.mjs', './workspace.mjs', './sync.mjs', './care.mjs', './schedule.mjs', './manifest.webmanifest', './icons/asha-192.png', './icons/asha-512.png', './assets/greeting.webp', './assets/noto-sans-devanagari.woff'];
 const shell = new Set(files.map(file => new URL(file, self.registration.scope).href));
 
 self.addEventListener('install', event => {

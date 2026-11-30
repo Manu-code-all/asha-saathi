@@ -14,7 +14,11 @@ Hackathon materials include the [six-slide pitch PDF](asha-saathi-pitch.pdf), [e
 
 ## Run
 
-From this directory run `python server.py` and open `http://localhost:8000`. For a phone demo, open the GitHub Pages link in Android Chrome. Allow microphone access and check for a Hindi text-to-speech voice. Use **लिखकर जारी रखें** when recognition is unavailable.
+For the static app, run `python -m http.server 8000` and open `http://localhost:8000`. For a phone demo, open the GitHub Pages link in Android Chrome and choose **भ्रमण दर्ज करें**. Use the mic beside a field, say only that answer, then choose **ठीक है**. You can type in the fields or use the answer chips. The **या बॉक्स में लिखकर भरें** section accepts typed answers for the chip groups. Allow microphone access and check for a Hindi text-to-speech voice if you want spoken input and read-back.
+
+For the existing local account and sync demo, run `python server.py` instead or use Docker below.
+
+The pregnancy question sets the visit category to **गर्भवती** or **अन्य**. Use **सुधारें** on the review screen to enter a more specific category such as **नवजात**, or to add an existing measurement such as weight.
 
 ## Running with Docker
 
@@ -48,10 +52,11 @@ Recruit 5–10 ASHA workers with district partners. Ask each worker to record th
 
 ## Demo script
 
-1. Say “सुनीता देवी, सात महीने की गर्भवती, बीपी सामान्य, आयरन गोली दी, अगली मुलाकात आज।”
-2. Listen to the read-back, tap the microphone again, and say “हाँ।”
-3. Say “इस हफ़्ते किसकी मुलाकात है?” to hear and see this week's visits and the next visit after Sunday, if scheduled.
-4. Try a weight of “500 किलो.” When asked to try again, say “तीन किलो.” After the read-back, say “नहीं, वजन चार किलो” to correct one field before confirming.
+1. Open **भ्रमण दर्ज करें**. Tap the mic beside **मरीज़ का नाम**, say “सुनीता देवी,” and tap **ठीक है**. The sheet writes the answer to that field.
+2. Choose **हाँ** for pregnancy. Tap the month mic and say “सात,” then tap **ठीक है**. Choose **सामान्य** for BP and **हाँ** for iron. Type “आज” or speak it into the date field and accept it.
+3. Tap **जाँचें और सेव करें**. Review the read-back. Tap **हाँ, सेव करें** or tap the review mic and say “हाँ.”
+4. Open **मुलाकातें** to check the saved visit. Use **सूची सुनें** or ask “इस हफ़्ते किसकी मुलाकात है?” with the mic there.
+5. For a validation example, try “पंद्रह” for **कितने महीने?**. The form asks for a number from 1 to 9. Enter “सात” to continue.
 
 Dates such as “पंद्रह दिन बाद,” “अगले हफ्ते” (seven days from today), and “15 तारीख को” (the next calendar occurrence) are supported. The saved visits section also lets you erase all local records after confirmation.
 

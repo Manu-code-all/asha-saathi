@@ -11,6 +11,10 @@ export function normalize(text) {
   return text.toLowerCase().normalize('NFC').replace(/[०-९]/g, digit => '०१२३४५६७८९'.indexOf(digit)).trim();
 }
 
+export function isAffirmative(text) {
+  return /^(?:हाँ|हां|हा|haan|han|जी|ji|जी हाँ|हाँ जी|सही है|सेव करो|ठीक|ठीक है|theek hai|बिल्कुल|yes)$/.test(text);
+}
+
 function value(word) {
   const hundred = word.match(/^(.+?)\s+सौ(?:\s+(.+))?$/);
   if (hundred) return value(hundred[1]) * 100 + (hundred[2] ? value(hundred[2]) : 0);
@@ -171,6 +175,28 @@ export function patientName(raw) {
   const first = normalize(name).split(/\s+/)[0];
   const reserved = ['कल','आज','परसों','परसो','यह','ये','वह','हाँ','हां','हा','नहीं','नही','ना','जी','मुझे','हेलो','नमस्ते','अगली','अगले','बीपी','बी','bp','वजन','वज़न','weight','किसकी', ...weekdays];
   return !reserved.includes(first) && !/[?।!,]/.test(name) && /^[\p{L}\p{M} .'-]{2,80}$/u.test(name) ? name : '';
+}
+
+export function visitFieldValue(field, raw, now = new Date()) {
+  const text = normalize(raw).replace(/[.!?।,]+$/g, '');
+  if (!text) return undefined;
+  switch (field) {
+    case 'name': return patientName(raw.trim().replace(/[.!?।,]+$/g, '')) || undefined;
+    case 'pregnant':
+    case 'iron':
+      if (isAffirmative(text)) return 'yes';
+      if (/^(?:(?:जी|ji)\s+)?(?:नहीं|नही|ना|nahi|no)$/.test(text)) return 'no';
+      return undefined;
+    case 'month': {
+      const bare = new RegExp(`^${number}$`, 'u');
+      return bare.test(text) ? value(text) : visitMeasurements(text, 'गर्भवती').month;
+    }
+    case 'bp':
+      if (/^(?:ज़्यादा|ज्यादा|अधिक)$/.test(text)) return 'हाई';
+      return visitMeasurements(text).bp;
+    case 'date': return visitDate(text, now) || undefined;
+    default: return undefined;
+  }
 }
 
 export function dueThisWeek(records, now = new Date()) {

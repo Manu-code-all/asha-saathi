@@ -1,7 +1,8 @@
-import { categoryOf, dateKey, dueThisWeek, invalidMeasurement, normalize, parseVisit, patientName, treatments, visitDate, visitMeasurements } from './visits.mjs';
+import { categoryOf, dateKey, dueThisWeek, invalidMeasurement, isAffirmative, normalize, parseVisit, patientName, treatments, visitDate, visitMeasurements } from './visits.mjs';
 import { mountWorkspace } from './workspace.mjs';
 import { mountSync } from './sync.mjs';
 import { mountCare } from './care.mjs';
+import { mountRecordForm } from './record-form.mjs';
 
 const $ = id => document.getElementById(id);
 const storageKey = 'asha-saathi-visits-v1';
@@ -24,13 +25,13 @@ let pending;
 let listening;
 let correcting = false;
 let startedAt;
-let turnStartedAt;
 let replacement;
 let allowDuplicate = false;
 let unreadable = [];
 let workspace;
 let care;
 let sync;
+let recordForm;
 const speech = window.speechSynthesis;
 let hindiVoice;
 function loadVoice() {
@@ -145,11 +146,13 @@ function showDraft(prefix = '') {
     draft.pregnancyWeeks && `गर्भावस्था — ${draft.pregnancyWeeks} हफ़्ते`,
     draft.bp && `बीपी — ${draft.bp}`,
     draft.weight && `वज़न — ${draft.weight} किलो`,
-    draft.medicine && `दवा — ${draft.medicine}`,
+    draft.ironGiven !== undefined && `आयरन गोली — ${draft.ironGiven ? 'दी' : 'नहीं दी'}`,
+    draft.medicine && (draft.ironGiven === undefined || draft.medicine !== 'आयरन') && `दवा — ${draft.medicine}`,
     draft.date && `अगली मुलाकात — ${displayDate(draft.date)}`,
   ].filter(Boolean);
   $('draft').hidden = !lines.length;
   $('review').hidden = false;
+  $('visit-form').hidden = true;
   workspace?.updateDraft(draft);
   $('review').className = measurementQuestions[pending] ? 'panel review needs-review' : 'panel review';
   $('draft').textContent = lines.join('\n');
@@ -175,6 +178,9 @@ function resetDraft() {
   allowDuplicate = false;
   $('draft').hidden = true;
   $('review').hidden = true;
+  $('visit-form').hidden = false;
+  recordForm?.reset();
+  $('review-typed').open = false;
   workspace?.updateDraft(null);
   $('confirm').hidden = true;
   $('discard').hidden = true;
@@ -214,6 +220,7 @@ function correct(text) {
     for (const [name, given] of changedTreatments) {
       if (given) medicines.add(name);
       else medicines.delete(name);
+      if (name === 'आयरन' && draft.ironGiven !== undefined) changes.ironGiven = given;
     }
     changes.medicine = [...medicines].join(', ');
   }
@@ -255,17 +262,23 @@ function rejectDecision() {
   showDraft();
 }
 
+function handleVisitQuery(text) {
+  if (/^(?:इस\s*(?:हफ्ते|हफ़्ते|सप्ताह)\s+(?:किसकी|किसका|कौन)|is h[au]fte\s+kis|who.*this week)/.test(text)) showDue('week');
+  else if (/^आज\s+(?:किसकी|किसका|कौन)|^आज की मुलाकातें/.test(text)) showDue('today');
+  else if (/^(?:कौन सी\s+)?छूटी हुई मुलाकात/.test(text)) showDue('overdue');
+  else return false;
+  return true;
+}
+
 function handle(raw, inputStartedAt = Date.now()) {
   raw = raw.trim();
   if (!raw) return;
   $('transcript').textContent = `सुना या लिखा गया — ${raw}`;
   const text = normalize(raw).replace(/[.!?।,]+$/g, '');
   if (/^(?:रद्द(?:\s+(?:करो|करें|कर दो))?|फिर से(?:\s+दर्ज करें)?|नया भ्रमण|cancel|start over)$/.test(text)) return discard();
-  if (/^(?:इस\s*(?:हफ्ते|हफ़्ते|सप्ताह)\s+(?:किसकी|किसका|कौन)|is h[au]fte\s+kis|who.*this week)/.test(text)) return showDue('week');
-  if (/^आज\s+(?:किसकी|किसका|कौन)|^आज की मुलाकातें/.test(text)) return showDue('today');
-  if (/^(?:कौन सी\s+)?छूटी हुई मुलाकात/.test(text)) return showDue('overdue');
+  if (handleVisitQuery(text)) return;
   const rejection = text.match(/^(?:नहीं|नही|nahi|ना|रुको|गलत|बदलो|no)(?:[\s,।]+(.*)|$)/);
-  const yes = /^(?:हाँ|हां|हा|haan|han|जी|ji|जी हाँ|हाँ जी|सही है|सेव करो|ठीक|ठीक है|theek hai|बिल्कुल|yes)$/.test(text);
+  const yes = isAffirmative(text);
   const skip = /^(?:छोड़ें|स्किप|skip|पता नहीं)$/.test(text);
   if (replacement || allowDuplicate) {
     if (yes) return acceptDecision();
@@ -350,46 +363,84 @@ $('clear-records').addEventListener('click', () => {
   say('सभी रिकॉर्ड मिटा दिए गए।');
 });
 $('due').addEventListener('click', () => showDue('week'));
-$('mic').addEventListener('click', () => {
-  if (listening) return listening.stop();
-  if (!Recognition) return say('इस ब्राउज़र में माइक उपलब्ध नहीं है। लिखकर जारी रखें।');
-  if (navigator.onLine === false) return say('इंटरनेट उपलब्ध नहीं है। लिखकर जारी रखें।');
+const canListen = () => Boolean(Recognition) && navigator.onLine !== false;
+
+function listen({ start, transcript, answer, error, end }) {
+  if (!Recognition) return error('इस ब्राउज़र में माइक उपलब्ध नहीं है। लिखकर जारी रखें।');
+  if (!canListen()) return error('इंटरनेट उपलब्ध नहीं है। लिखकर जारी रखें।');
+  if (listening) listening.abort?.();
   window.speechSynthesis?.cancel();
   const recognition = new Recognition();
   recognition.lang = 'hi-IN';
   recognition.interimResults = true;
+  const current = () => listening === recognition;
+  let finished = false;
   recognition.onstart = () => {
-    $('mic-label').textContent = 'सुनना बंद करें';
-    $('mic').setAttribute('aria-pressed', 'true');
-    $('status').textContent = 'सुन रहे हैं…';
+    if (current()) start?.();
   };
   recognition.onresult = event => {
+    if (!current() || finished) return;
     const latest = event.results[event.resultIndex];
-    if (latest.isFinal && latest[0].confidence > 0 && latest[0].confidence < 0.6) {
-      $('transcript').textContent = `सुना गया — ${latest[0].transcript}`;
-      say('आवाज़ साफ़ नहीं आई। फिर बोलें या लिखकर जारी रखें।');
-    } else if (latest.isFinal) handle(latest[0].transcript, turnStartedAt);
-    else if (!latest.isFinal) $('status').textContent = 'सुन रहे हैं…';
+    const result = latest[0];
+    transcript?.(result.transcript);
+    if (!latest.isFinal) return;
+    finished = true;
+    if (result.confidence > 0 && result.confidence < 0.6) error('आवाज़ साफ़ नहीं आई। फिर बोलें या लिखकर जारी रखें।');
+    else answer(result.transcript);
   };
   recognition.onerror = event => {
-    if (event.error === 'not-allowed') say('माइक की अनुमति नहीं मिली। लिखकर जारी रखें।');
-    else if (event.error === 'network') say('आवाज़ सेवा से संपर्क नहीं हुआ। इंटरनेट जाँचें या लिखकर जारी रखें।');
-    else say('आवाज़ नहीं मिली। फिर बोलें या लिखकर जारी रखें।');
+    if (!current()) return;
+    if (event.error === 'not-allowed') error('माइक की अनुमति नहीं मिली। लिखकर जारी रखें।');
+    else if (event.error === 'network') error('आवाज़ सेवा से संपर्क नहीं हुआ। इंटरनेट जाँचें या लिखकर जारी रखें।');
+    else error('आवाज़ नहीं मिली। फिर बोलें या लिखकर जारी रखें।');
   };
   recognition.onend = () => {
+    if (!current()) return;
     listening = null;
-    $('mic-label').textContent = 'बोलें';
-    $('mic').setAttribute('aria-pressed', 'false');
-    if ($('status').textContent === 'सुन रहे हैं…') $('status').textContent = 'फिर से बोलने के लिए माइक दबाएँ।';
+    end?.();
   };
   try {
-    turnStartedAt = Date.now();
-    recognition.start();
     listening = recognition;
+    recognition.start();
   } catch {
-    say('माइक शुरू नहीं हुआ। लिखकर जारी रखें।');
+    listening = null;
+    error('माइक शुरू नहीं हुआ। लिखकर जारी रखें।');
   }
-});
+  return () => {
+    if (!current()) return;
+    listening = null;
+    recognition.abort?.();
+    end?.();
+  };
+}
+
+function mountCommandMic(id, label, status, onAnswer, onError) {
+  $(id).addEventListener('click', () => {
+    if (listening) return listening.stop();
+    const defaultLabel = $(label).textContent;
+    const started = Date.now();
+    listen({
+      start() {
+        $(label).textContent = 'सुनना बंद करें';
+        $(id).setAttribute('aria-pressed', 'true');
+        $(status).textContent = 'सुन रहे हैं…';
+      },
+      answer(raw) { onAnswer(raw, started); },
+      error: onError,
+      end() {
+        $(label).textContent = defaultLabel;
+        $(id).setAttribute('aria-pressed', 'false');
+        if ($(status).textContent === 'सुन रहे हैं…') $(status).textContent = 'फिर से बोलने के लिए माइक दबाएँ।';
+      },
+    });
+  });
+}
+
+mountCommandMic('mic', 'mic-label', 'status', handle, say);
+mountCommandMic('query-mic', 'query-mic-label', 'query-status', raw => {
+  const asked = handleVisitQuery(normalize(raw).replace(/[.!?।,]+$/g, ''));
+  $('query-status').textContent = asked ? '' : 'पूछें “इस हफ़्ते किसकी मुलाकात है?”';
+}, message => { $('query-status').textContent = message; });
 
 function updateNavigation() {
   const tabs = [...document.querySelectorAll('.bottom-nav a')];
@@ -402,6 +453,28 @@ function updateNavigation() {
 }
 
 if (window.location) {
+  recordForm = mountRecordForm({
+    canListen,
+    listen,
+    openReview(visit, firstInteraction) {
+      draft = visit;
+      startedAt = firstInteraction;
+      showDraft();
+      $('review-title').focus();
+    },
+    messages: {
+      name: required.name,
+      pregnant: 'हाँ या नहीं बोलें या चुनें।',
+      month: measurementQuestions.month,
+      bp: measurementQuestions.bp,
+      iron: 'हाँ या नहीं बोलें या चुनें।',
+      date: required.date,
+    },
+  });
+  const showCommandMics = () => { $('mic').hidden = $('query-mic').hidden = !canListen(); };
+  window.addEventListener('online', showCommandMics);
+  window.addEventListener('offline', showCommandMics);
+  showCommandMics();
   workspace = mountWorkspace({
     getRecords: () => records,
     patientsChanged() {
