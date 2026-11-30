@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 DATABASE = Path(os.environ.get('ASHA_DATABASE', Path.home() / '.asha-saathi' / 'demo.sqlite3'))
-STATIC = {'/', '/index.html', '/style.css', '/app.mjs', '/visits.mjs', '/workspace.mjs', '/sync.mjs', '/care.mjs', '/sw.js', '/manifest.webmanifest', '/icons/asha-192.png', '/icons/asha-512.png'}
+STATIC = {'/', '/index.html', '/style.css', '/app.mjs', '/visits.mjs', '/workspace.mjs', '/sync.mjs', '/care.mjs', '/schedule.mjs', '/sw.js', '/manifest.webmanifest', '/icons/asha-192.png', '/icons/asha-512.png', '/assets/greeting.webp'}
 COOKIE = 'asha_demo_session'
 SESSION_SECONDS = 8 * 60 * 60
 MAX_BODY = 2 * 1024 * 1024

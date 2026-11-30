@@ -23,6 +23,7 @@ body { margin: 0; }
 .brand strong { font-size: 1.22rem; }
 .brand span { color: var(--muted); font-size: .82rem; margin-top: .13rem; }
 .language { padding: .4rem .8rem; border-radius: 2rem; color: var(--green); background: var(--mint); font-weight: 700; font-size: .875rem; }
+.sync-shortcut { display: inline-flex; align-items: center; min-height: 48px; text-decoration: none; }
 main { padding: 1.15rem 1rem calc(6rem + env(safe-area-inset-bottom)); }
 .screen { display: none; scroll-margin-block-start: 5.5rem; }
 .screen:target, body:not(:has(.screen:target)) #home { display: grid; gap: .95rem; }
@@ -99,4 +100,4 @@ button:hover, .button:hover { filter: brightness(.96); }
 .metrics dd { color: var(--green); margin: 0; font-weight: 700; text-align: end; }
 .sync-choice { display: flex; align-items: center; gap: .65rem; width: 100%; min-height: 48px; font-weight: 600; }
 .sync-choice input { width: 1.25rem; height: 1.25rem; accent-color: var(--green); }
-#care-status:empty { display: none; }
+#care-status:empty, #calendar-status:empty { display: none; }

@@ -8,7 +8,6 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/asha-192.png" type="image/png">
   <title>आशा साथी — भ्रमण रजिस्टर</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&amp;display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,13 +23,13 @@
   <div class="app-shell">
     <header class="app-header">
       <a class="brand" href="#home"><strong>आशा साथी</strong><span>बिहार · डेमो</span></a>
-      <span class="language">हिन्दी</span>
+      <a class="language sync-shortcut" href="#sync">ऑफ़लाइन और सिंक</a>
     </header>
 
     <main>
       <section id="home" class="screen" aria-labelledby="home-title">
         <header class="greeting">
-          <img class="greeting-art" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCGvMF52Ol9W_nFChZkybLtQlBM816ZOZBxyVNfuewF-tfj0ma58x9h6HSb-DQP6cwVeq4YQjjKxmw3McsjXygL7QmskuQYTvnxB6RFglJge6dDyS4Ue_-gsdrbncrHqiprAseVizQcqjvxs_vfgiraItK6qGYxYsMgqU1Eo9baBZZtK9WCxsI3ZXSRQeZGKUUwUC5NsRQtnuceAnqZdT1JrWKRfy67mxCvLf_5Jk43bY0zTW-qcrAwxw" alt="" width="170" height="140">
+          <img class="greeting-art" src="assets/greeting.webp" alt="" width="170" height="140">
           <div><h1 id="home-title">नमस्ते, साथी</h1><p>अभ्यास के लिए काल्पनिक नाम और जानकारी इस्तेमाल करें।</p></div>
         </header>
         <div class="voice-card">
@@ -40,6 +39,7 @@
         <a class="panel home-next" href="#visits"><h2><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg> अगली मुलाकात</h2><p id="next-summary"></p></a>
         <a class="panel home-next" href="#visits"><h2>इस हफ़्ते</h2><p id="week-summary"></p></a>
         <a id="overdue-summary" class="notice" href="#visits" hidden></a>
+        <a class="panel utility-link" href="#reminders">आज के देखभाल कार्य<span id="home-care-due"></span></a>
       </section>
 
       <section id="record" class="screen" aria-labelledby="entry">
@@ -52,7 +52,7 @@
         <p id="voice-note" class="notice" hidden>हिंदी आवाज़ उपलब्ध नहीं दिख रही। आवाज़ न आए तो जानकारी स्क्रीन पर पढ़ें।</p>
         <p id="transcript" class="panel transcript"></p>
         <details id="manual-entry" class="manual-entry">
-          <summary><svg class="icon" aria-hidden="true"><use href="#icon-edit"/></svg> लिखकर जारी रखें (Type instead)</summary>
+          <summary><svg class="icon" aria-hidden="true"><use href="#icon-edit"/></svg> लिखकर जारी रखें</summary>
           <form id="typed" class="panel"><label for="input">भ्रमण, जवाब या सवाल</label><textarea id="input" rows="3" required></textarea><button type="submit">आगे बढ़ें</button></form>
         </details>
         <div id="review" class="panel review" hidden>
@@ -83,6 +83,7 @@
       <section id="more" class="screen" aria-labelledby="more-title">
         <h1 id="more-title">और विकल्प</h1>
         <div class="menu-grid">
+          <a class="panel utility-link" href="#records">सेव किए गए रिकॉर्ड<span>इस ब्राउज़र में दर्ज भ्रमण देखें</span></a>
           <a class="panel utility-link" href="#patients">मरीज़ और परिवार<span>खोजें, नया प्रोफ़ाइल बनाएँ और पुराने भ्रमण देखें</span></a>
           <a class="panel utility-link" href="#care">देखभाल और प्रोत्साहन<span>फ़ॉलो-अप, टीकाकरण और भुगतान के काम देखें</span></a>
           <a class="panel utility-link" href="#reminders">फ़ॉलो-अप और रिमाइंडर<span>तय तारीखें देखें और बदलें</span></a>
@@ -113,15 +114,33 @@
 
       <section id="reminders" class="screen" aria-labelledby="reminders-title">
         <h1 id="reminders-title">फ़ॉलो-अप और रिमाइंडर</h1>
+        <div class="panel"><h2>आज और पहले से बाकी देखभाल कार्य</h2><ul id="care-due-list" class="record-list"></ul><a class="utility-link" href="#care">देखभाल कार्य खोलें</a></div>
         <p>खुली मुलाकात की तारीख बदलें। पूरी मुलाकात को मुलाकातें टैब से बंद करें।</p>
         <ul id="reminder-list" class="record-list saved-list"></ul>
         <p id="reminder-status" role="status"></p>
-        <div class="panel"><h2>फ़ोन नोटिफ़िकेशन</h2><p>अगले चरण में तय तारीख पर रिमाइंडर भेजे जा सकेंगे। अभी तारीखें ऐप में दिखती हैं।</p></div>
+        <div class="panel"><h2>फ़ोन कैलेंडर रिमाइंडर</h2><p>तारीखों की फ़ाइल किसी समर्थित कैलेंडर में जोड़ें और वहाँ सूचनाएँ चालू करें। फ़ाइल में मरीज़ का नाम या स्वास्थ्य जानकारी नहीं होती। तारीख बदलने पर कैलेंडर भी अपडेट करें।</p>
+          <form id="calendar-form" class="fields">
+            <label class="field">रिमाइंडर का समय<input name="time" type="time" required value="09:00"></label>
+            <button type="submit" class="secondary">कैलेंडर फ़ाइल डाउनलोड करें</button>
+          </form>
+          <p id="calendar-status" role="status"></p>
+        </div>
       </section>
 
       <section id="care" class="screen" aria-labelledby="care-title">
         <h1 id="care-title">देखभाल और प्रोत्साहन</h1>
         <p>केवल काल्पनिक जानकारी भरें। तारीख अपने तय कार्यक्रम से लें। ऐप चिकित्सा कार्यक्रम तय नहीं करता।</p>
+        <details class="panel" id="care-schedule">
+          <summary>गर्भावस्था या नवजात का कार्यक्रम बनाएँ</summary>
+          <form id="schedule-form" class="fields">
+            <label class="field">कार्यक्रम<select name="kind"><option value="pregnancy">गर्भावस्था</option><option value="newborn">नवजात का घर भ्रमण</option></select></label>
+            <label class="field">मरीज़ का प्रोफ़ाइल<select id="schedule-patient" name="patient" required></select></label>
+            <label class="field">आधार तारीख<input name="reference" type="date" required></label>
+            <label class="field">आधार तारीख से दिन का अंतर<input name="offsets" required maxlength="120" inputmode="text" aria-describedby="schedule-help"></label>
+            <p id="schedule-help">नवजात के लिए जन्म की तारीख इस्तेमाल करें। अपने स्वीकृत कार्यक्रम के दिनों को कॉमा से अलग करें। गर्भावस्था में आधार तारीख से पहले का दिन दर्ज करने के लिए संख्या के पहले माइनस लगाएँ।</p>
+            <button type="submit">मुलाकातों की तारीखें बनाएँ</button>
+          </form>
+        </details>
         <form id="care-form" class="panel fields">
           <label class="field">काम का प्रकार<select name="kind" required>
             <option value="pregnancy">गर्भावस्था</option><option value="newborn">नवजात का घर भ्रमण</option><option value="immunization">टीकाकरण</option><option value="tb">टीबी फ़ॉलो-अप</option><option value="incentive">प्रोत्साहन भुगतान</option>
@@ -139,7 +158,7 @@
 
       <section id="account" class="screen" aria-labelledby="account-title">
         <h1 id="account-title">खाता और डेटा</h1>
-        <div class="panel"><h2>इस डिवाइस पर डेमो</h2><p id="account-status" role="status">केवल काल्पनिक जानकारी दर्ज करें। इस साइट पर रिकॉर्ड ब्राउज़र में रहते हैं।</p>
+        <div class="panel"><h2>इस डिवाइस पर डेमो</h2><p id="account-status" role="status">सार्वजनिक डेमो में रिकॉर्ड इसी ब्राउज़र में रहते हैं। केवल काल्पनिक जानकारी दर्ज करें।</p>
           <form id="worker-login" class="fields" hidden>
             <label class="field">कार्यकर्ता का यूज़रनेम<input name="username" autocomplete="username" required maxlength="64"></label>
             <label class="field">पासफ़्रेज़<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
@@ -147,21 +166,21 @@
           </form>
           <button id="worker-logout" type="button" class="secondary" hidden>साइन आउट करें</button>
         </div>
-        <div class="panel"><h2>कार्यकर्ता खाता और बैकअप</h2><p>लोकल डेमो सर्वर पर हर खाते की अलग कॉपी रखी जाती है। असली रिकॉर्ड के लिए सुरक्षित होस्टिंग, भूमिकाएँ और बैकअप नीति तय होनी बाकी है।</p></div>
+        <div class="panel"><h2>कार्यकर्ता खाता और बैकअप</h2><p>अलग से चलाए गए लोकल डेमो सर्वर में साइन इन करके चुने हुए डेमो खाते में कॉपी सिंक कर सकते हैं। इस डेमो की स्टोरेज एन्क्रिप्टेड नहीं है।</p></div>
         <a class="panel utility-link" href="#records">सेव रिकॉर्ड और डेटा हटाने के विकल्प</a>
       </section>
 
       <section id="sync" class="screen" aria-labelledby="sync-title">
         <h1 id="sync-title">ऑफ़लाइन और सिंक</h1>
         <div class="panel"><h2>कनेक्शन</h2><p id="connection-status" role="status"></p></div>
-        <div class="panel"><h2>इस फ़ोन के रिकॉर्ड</h2><p id="device-record-count"></p><p id="sync-server-status" role="status">इस पेज पर सर्वर सिंक उपलब्ध नहीं है।</p>
+        <div class="panel"><h2>इस फ़ोन के रिकॉर्ड</h2><p id="device-record-count"></p><p id="sync-server-status" role="status">सार्वजनिक डेमो में रिकॉर्ड इसी ब्राउज़र में रहते हैं। सर्वर सिंक अलग से चलाए गए लोकल डेमो में है।</p>
           <div id="sync-actions" class="actions" hidden>
             <label class="sync-choice"><input id="sync-automatic" type="checkbox"> इस डेमो खाते पर अपने आप सिंक करें</label>
             <button id="sync-upload" type="button">लोकल सर्वर पर सेव करें</button>
             <button id="sync-download" type="button" class="secondary">सर्वर की कॉपी लें</button>
           </div>
         </div>
-        <div class="panel"><h2>फ़ोन पर जोड़ें</h2><p id="offline-status">पहली बार इंटरनेट से खोलें। Chrome में इंस्टॉल विकल्प उपलब्ध होने पर ऐप को होम स्क्रीन पर जोड़ें।</p><a class="utility-link" href="#record">लिखकर भ्रमण दर्ज करें</a></div>
+        <div class="panel"><h2>फ़ोन पर जोड़ें</h2><p id="offline-status">पहली बार इंटरनेट से खोलें। ब्राउज़र में इंस्टॉल का विकल्प मिलने पर ऐप को होम स्क्रीन पर जोड़ें।</p><a class="utility-link" href="#record">लिखकर भ्रमण दर्ज करें</a></div>
       </section>
 
       <section id="language" class="screen" aria-labelledby="language-title">
@@ -189,7 +208,7 @@
       <a href="#home" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-home"/></svg>होम</a>
       <a href="#record"><svg class="icon" aria-hidden="true"><use href="#icon-mic"/></svg>भ्रमण दर्ज</a>
       <a href="#visits"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg>मुलाकातें</a>
-      <a href="#records"><svg class="icon" aria-hidden="true"><use href="#icon-records"/></svg>रिकॉर्ड</a>
+      <a href="#patients"><svg class="icon" aria-hidden="true"><use href="#icon-records"/></svg>मरीज़</a>
       <a href="#more"><svg class="icon" aria-hidden="true"><use href="#icon-more"/></svg>और</a>
     </nav>
   </div>

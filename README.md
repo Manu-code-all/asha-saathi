@@ -1,6 +1,6 @@
 # Asha Saathi
 
-Asha Saathi is a planned voice-first mobile app for ASHA workers. **Starting in Bihar.** This Hindi-first mobile web prototype uses fictional visits and runs in Android Chrome. Speak a visit, review the record, confirm it, and find upcoming and overdue follow-ups. The public demo runs in the browser without API keys. A local SQLite backend is available for testing accounts and sync.
+Asha Saathi is a planned voice-first mobile app for ASHA workers. **Starting in Bihar.** This Hindi-first mobile web prototype uses fictional visits and runs in Android Chrome. Speak a visit, review the record, confirm it, and find upcoming and overdue follow-ups. The public demo keeps records in the current browser. A separately started local Docker demo can sync a copy to the signed-in worker's SQLite account.
 
 Hindi is available now. Maithili and Magahi are planned after testing.
 
@@ -14,7 +14,7 @@ Hackathon materials include the [six-slide pitch PDF](asha-saathi-pitch.pdf), [e
 
 ## Run
 
-From this directory run `python server.py` and open `http://localhost:8000`. For a phone demo, open the GitHub Pages link in Android Chrome. Allow microphone access and check for a Hindi text-to-speech voice. Use **Type instead** when recognition is unavailable.
+From this directory run `python server.py` and open `http://localhost:8000`. For a phone demo, open the GitHub Pages link in Android Chrome. Allow microphone access and check for a Hindi text-to-speech voice. Use **लिखकर जारी रखें** when recognition is unavailable.
 
 ## Running with Docker
 
@@ -36,9 +36,11 @@ On the desktop without Docker, use `python server.py --create-worker demo-worker
 
 ## Pilot workspace
 
-The **और** tab has patient profiles and history, rescheduling, language testing, reporting, and pilot support. Visits can link to a patient profile. After an initial online load, the service worker can open the cached app and typed entry works offline. Supported browsers can install the app from the browser menu. GitHub Pages serves the static demo. Account and sync controls activate when the local demo server is available.
+Use **मरीज़** for patient profiles and history, **मुलाकातें** for follow-ups and rescheduling, and the header shortcut for **ऑफ़लाइन और सिंक**. Visits can link to a patient profile. After an initial online load and cache setup, the service worker can reopen the entire app, including the hero illustration, and typed entry works offline. Supported browsers can install it from the browser menu. Speech recognition can still require a connection. Worker sign-in and server sync are available through the local Docker demo.
 
-**देखभाल और प्रोत्साहन** tracks user-entered dates for pregnancy, newborn visits, immunization and TB follow-ups, plus expected and paid incentive amounts. The demo sets no clinical schedule or official payment rate. **रिपोर्टिंग** downloads a generic visit CSV that omits names and free-text notes. Its columns still need to be mapped to a reporting format approved by the pilot partner.
+**देखभाल और प्रोत्साहन** tracks pregnancy, newborn visits, immunization and TB follow-ups, plus expected and paid incentive amounts. For pregnancy or newborn visits, select a patient, enter a reference date, and enter day offsets from an approved schedule. The app calculates dates and shows open tasks due today or earlier. Schedules and official payment rates are supplied by the pilot partner. **रिपोर्टिंग** downloads a generic visit CSV that omits names and free-text notes. Its columns still need to be mapped to an approved reporting format.
+
+Under **मुलाकातें → फ़ॉलो-अप और रिमाइंडर**, choose a time and download the calendar file. It contains one generic event per upcoming date with no patient names or health details. Notifications depend on the calendar app and its settings. Check an imported event's notification setting on the phone. Google Calendar supports file import from a computer. Calendar copies need to be updated if a visit changes. [Google Calendar import](https://support.google.com/calendar/answer/37118)
 
 ### Field test plan
 
@@ -57,7 +59,7 @@ Dates such as “पंद्रह दिन बाद,” “अगले ह�
 
 Browser recognition can require internet and can mishear speech. The parser supports a bounded Hindi vocabulary, mixed terms such as BP and iron, and common relative dates. The device determines available speech synthesis voices. Browser storage is specific to the device and site. Additional Indian languages, offline speech recognition, and government system integration are future work. Each language will be tested with speakers before rollout.
 
-Chrome's speech recognition may send microphone audio to its speech service (Google on Chrome). Asha Saathi stores no audio. It saves the transcript as notes, structured fields, save time, and elapsed time from the first mic tap or typed submission to confirmation. The elapsed time includes pauses. Browser and local SQLite storage are unencrypted. Use fictional information. The local server is for a single-machine demo. Production identity, shared-device protection, approved consent and data-handling procedures, encrypted storage, offline speech, push notifications, additional languages, and government-system integration remain future work.
+Chrome's speech recognition may send microphone audio to its speech service (Google on Chrome). Asha Saathi stores no audio. It saves the transcript as notes, structured fields, save time, and elapsed time from the first mic tap or typed submission to confirmation. The elapsed time includes pauses. Browser and local SQLite storage are unencrypted, so use fictional information only. Before any real records are collected, require encrypted storage and transport, managed keys, approved consent and retention procedures, and worker access controls suitable for shared devices. The calendar export is available now. Native push notifications, offline speech, additional languages, and government-system integration remain future work.
 
 ## Run regression tests
 

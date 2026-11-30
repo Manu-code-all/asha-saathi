@@ -1,8 +1,18 @@
 import { dateKey } from './visits.mjs';
+import { followUpDates, reminderCalendar } from './schedule.mjs';
 
 const taskKey = 'asha-saathi-care-v1';
 const kinds = { pregnancy: 'गर्भावस्था', newborn: 'नवजात', immunization: 'टीकाकरण', tb: 'टीबी', incentive: 'प्रोत्साहन' };
 const money = new Intl.NumberFormat('hi-IN', { style: 'currency', currency: 'INR' });
+
+function download(filename, type, text) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 function csvCell(value) {
   const text = String(value ?? '');
@@ -49,12 +59,16 @@ export function mountCare({ patients, records, changed }) {
     status.focus();
   }
 
+  function renderPatientOptions(select, profiles, placeholder) {
+    const selected = select.value;
+    select.replaceChildren(new Option(placeholder, ''), ...profiles.map(patient => new Option([patient.name, patient.household, patient.village, patient.id.slice(0, 6)].filter(Boolean).join(' · '), patient.id)));
+    if (profiles.some(patient => patient.id === selected)) select.value = selected;
+  }
+
   function render() {
     const profiles = patients();
-    const select = $('care-patient');
-    const selected = select.value;
-    select.replaceChildren(new Option('प्रोफ़ाइल से न जोड़ें', ''), ...profiles.map(patient => new Option([patient.name, patient.household, patient.village, patient.id.slice(0, 6)].filter(Boolean).join(' · '), patient.id)));
-    if (profiles.some(patient => patient.id === selected)) select.value = selected;
+    renderPatientOptions($('care-patient'), profiles, 'प्रोफ़ाइल से न जोड़ें');
+    renderPatientOptions($('schedule-patient'), profiles, 'मरीज़ चुनें');
     const today = dateKey(new Date());
     const rows = [...tasks].sort((a, b) => Number(Boolean(a.done)) - Number(Boolean(b.done)) || a.date.localeCompare(b.date)).map(task => {
       const item = document.createElement('li');
@@ -62,7 +76,7 @@ export function mountCare({ patients, records, changed }) {
       heading.textContent = task.name;
       const details = document.createElement('p');
       const patient = profiles.find(profile => profile.id === task.patientId);
-      const state = task.done ? (task.kind === 'incentive' ? 'भुगतान मिला' : 'पूरा हुआ') : task.date < today ? 'तारीख निकल गई' : 'बाकी';
+      const state = task.done ? (task.kind === 'incentive' ? 'भुगतान मिला' : 'पूरा हुआ') : task.date < today ? 'तारीख निकल गई' : task.date === today ? 'आज' : 'बाकी';
       details.textContent = [kinds[task.kind], patient?.name, task.date, state, task.kind === 'incentive' && money.format(task.amountPaise / 100)].filter(Boolean).join(' · ');
       const button = document.createElement('button');
       button.className = 'secondary';
@@ -90,6 +104,21 @@ export function mountCare({ patients, records, changed }) {
       rows.push(empty);
     }
     $('care-list').replaceChildren(...rows);
+    const dueNow = tasks.filter(task => !task.done && task.kind !== 'incentive' && task.date <= today)
+      .sort((a, b) => a.date.localeCompare(b.date));
+    $('home-care-due').textContent = dueNow.length ? `${dueNow.length} कार्य बाकी हैं।` : 'आज कोई देखभाल कार्य बाकी नहीं है।';
+    const dueRows = dueNow.map(task => {
+      const row = document.createElement('li');
+      const patient = profiles.find(profile => profile.id === task.patientId);
+      row.textContent = [patient?.name, task.name, task.date].filter(Boolean).join(' · ');
+      return row;
+    });
+    if (!dueRows.length) {
+      const empty = document.createElement('li');
+      empty.textContent = 'आज कोई देखभाल कार्य बाकी नहीं है।';
+      dueRows.push(empty);
+    }
+    $('care-due-list').replaceChildren(...dueRows);
     const due = tasks.reduce((total, task) => total + (task.kind === 'incentive' && !task.done ? task.amountPaise : 0), 0);
     $('incentive-total').textContent = `बाकी प्रोत्साहन · ${money.format(due / 100)}`;
   }
@@ -116,14 +145,35 @@ export function mountCare({ patients, records, changed }) {
     form.reset();
     updateKind();
   });
-  $('export-visits').addEventListener('click', () => {
-    const url = URL.createObjectURL(new Blob([visitCsv(records())], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'asha-saathi-visits.csv';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $('schedule-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const kind = fields.get('kind');
+    const patientId = fields.get('patient');
+    if (!['pregnancy', 'newborn'].includes(kind) || !patients().some(patient => patient.id === patientId)) return;
+    const dates = followUpDates(fields.get('reference'), fields.get('offsets'), { allowBefore: kind === 'pregnancy' });
+    if (!dates.length) {
+      status.textContent = 'सही तारीख और कॉमा से अलग किए गए दिन भरें। नवजात के दिन जन्म से पहले नहीं हो सकते।';
+      return;
+    }
+    const name = kind === 'pregnancy' ? 'गर्भावस्था फ़ॉलो-अप' : 'नवजात का घर भ्रमण';
+    const added = dates.filter(date => !tasks.some(task => task.date === date && task.kind === kind && task.patientId === patientId))
+      .map(date => ({ id: crypto.randomUUID(), kind, name, date, patientId, amountPaise: 0, done: false }));
+    if (!added.length) {
+      status.textContent = 'ये तारीखें इस मरीज़ के लिए पहले से दर्ज हैं।';
+      return;
+    }
+    update([...tasks, ...added], `${added.length} मुलाकातों की तारीखें सेव हो गईं।`);
   });
+  $('calendar-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const result = reminderCalendar(records(), tasks, new FormData(event.currentTarget).get('time'));
+    if (result.count) download('asha-saathi-reminders.ics', 'text/calendar;charset=utf-8', result.text);
+    $('calendar-status').textContent = result.count ? `${result.count} तारीखों की फ़ाइल तैयार है। इसे कैलेंडर में जोड़ें और सूचनाएँ जाँचें।` : 'चुने गए समय पर कोई आने वाली मुलाकात नहीं है।';
+  });
+  $('export-visits').addEventListener('click', () => download('asha-saathi-visits.csv', 'text/csv;charset=utf-8', visitCsv(records())));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
 
   return { render, tasks: () => tasks, replace: write };
 }
